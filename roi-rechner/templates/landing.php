@@ -62,7 +62,7 @@ $roi_assets = plugin_dir_url( dirname( __FILE__ ) ) . 'assets/';
     <div class="rl-wrap"><div class="rl-usp-in">
       <div><b>Starke Marken</b><span>Pudu, Gausium &amp; Ikitbot</span></div>
       <div><b>Flexibel finanzieren</b><span>Kauf oder Leasing 24–72 Monate</span></div>
-      <div><b>Rundum betreut</b><span>Wartungsvertrag &amp; Service-Stationen</span></div>
+      <div><b>Rundum betreut</b><span>Wartung &amp; Service-Stationen</span></div>
       <div><b>Persönlich vor Ort</b><span>Reese GmbH in Braunschweig</span></div>
     </div></div>
   </section>
