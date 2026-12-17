@@ -133,7 +133,7 @@
   // Nur Stationen anbieten, die zum gewählten Roboter passen
   function fillStations(keepIndex) {
     var g = ROBOTS[$("robot").value].group;
-    $("station").innerHTML = options(STATIONS, function (s) { return s.name + (s.price ? " (+" + eur.format(s.price) + ")" : ""); },
+    $("station").innerHTML = options(STATIONS, function (s) { return s.name + (s.price ? " (+" + eur.format(s.price) + " netto)" : ""); },
       function (s) { return !s.groups || s.groups.indexOf(g) >= 0; });
     if (keepIndex != null && $("station").querySelector('option[value="' + keepIndex + '"]')) $("station").value = keepIndex;
   }
@@ -289,7 +289,7 @@
     var robot = x.robot, fin = x.fin;
     $("buy-opts").hidden = !x.buy;
 
-    txt("robot-info", "Kaufpreis " + eur.format(robot.price) +
+    txt("robot-info", "UVP " + eur.format(robot.price) + " netto" +
       (robot.ideal ? " · ideal bis " + m2(robot.ideal) + ", max. " + m2(robot.max) + " je Roboter" : "") +
       " · geeignet für " + robot.floors.map(function (f) { return FLOORS[f]; }).join(", "));
     txt("o-freq", "= " + num.format(x.freq) + " Reinigungen pro Monat");
@@ -566,7 +566,7 @@
       tr($("l-term").textContent, eur.format(x.termSave)) + tr("Roboter-Laufzeit", num.format(x.runtime) + " Std. pro Reinigung") +
       "</table></div>" +
       '<div class="rp-chart"><h2>So viel haben Sie schon gespart</h2>' + chart + "<p>" + esc($("chart-caption").textContent) + "</p></div>" +
-      '<p class="rp-note">Unverbindliche Beispielkalkulation; tatsächliche Einsparungen hängen von Fläche, Einsatzzeiten, Reinigungsprozess und Standort ab. ' +
+      '<p class="rp-note">Alle Preise netto zzgl. MwSt., unverbindliche Preisempfehlung (UVP). Unverbindliche Beispielkalkulation; tatsächliche Einsparungen hängen von Fläche, Einsatzzeiten, Reinigungsprozess und Standort ab. ' +
       "Leasing laut Mercator-Leasing (Stand 10.12.2026), vorbehaltlich Bonitätsprüfung.</p>" +
       '<p class="rp-contact">Ihr Ansprechpartner: Tim Krüger · ' + esc(CFG.contact || CONTACT) + " · www.roboter38.de</p>";
   }
