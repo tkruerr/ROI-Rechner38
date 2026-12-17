@@ -11,55 +11,29 @@
   #roi-calc { --navy:#005186; --navy-deep:#003d66; --teal:#5ebec8; --teal-soft:#6dc4cd; --text:#666677; --line:#dde0e7; --muted-bg:#f5f6f8;
     --head:"Roboto", system-ui, sans-serif; --body:"Nunito Sans", system-ui, sans-serif;
     font-family:var(--body); font-weight:300; font-size:16px; color:var(--text); line-height:1.5;
-    max-width:1040px; margin:0 auto; padding:0 20px 40px; box-sizing:border-box; }
+    max-width:none; margin:0; padding:0; box-sizing:border-box; }
   #roi-calc *, #roi-calc *::before, #roi-calc *::after { box-sizing:inherit; }
   #roi-calc ::selection { background:var(--teal-soft); color:#fff; }
   #roi-calc h1, #roi-calc h2 { font-family:var(--head); font-weight:300; color:var(--navy); text-wrap:balance; }
   #roi-calc h1 { font-size:clamp(1.7rem, 3vw, 2.25rem); line-height:1.25; margin:0 0 10px; }
-  #roi-calc h2 { font-size:1.5rem; line-height:1.3; margin:0 0 24px; }
+  #roi-calc h2 { font-size:1.4rem; font-weight:500; line-height:1.3; margin:0 0 20px; }
   #roi-calc .lead { margin:0 0 36px; max-width:62ch; font-size:1.05rem; }
 
-  /* Kopf mit Reese-Logo, wie auf reese-gmbh.de: schmale blaue Linie oben, Logo mittig */
-  #roi-calc .brand { border-top:6px solid var(--navy); text-align:center; padding:26px 0 22px; border-bottom:1px solid var(--line); margin-bottom:0; background:#fff; }
-  #roi-calc .brand .logo { display:inline-block; width:200px; height:auto; max-width:60%; }
-
-  /* Hero: türkise Fläche mit weißer Karte (Reese-Startseite) */
-  #roi-calc .hero { background:var(--teal); padding:48px 40px; margin-bottom:32px;
-    display:flex; gap:32px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
-  #roi-calc .hero-card { flex:1 1 380px; background:#fff; max-width:600px; padding:32px 36px; box-shadow:0 4px 20px rgba(0,61,102,.12); }
-  #roi-calc .hero-steps { flex:0 1 300px; background:var(--navy); color:rgba(255,255,255,.85); padding:28px 30px; box-shadow:0 4px 20px rgba(0,61,102,.18); }
-  #roi-calc .hero-steps h2 { color:#fff; font-size:1.25rem; margin:0 0 14px; }
-  #roi-calc .hero-steps ol { margin:0; padding:0; list-style:none; counter-reset:s; }
-  #roi-calc .hero-steps li { counter-increment:s; display:flex; gap:12px; align-items:baseline; padding:7px 0; font-size:.95rem; }
-  #roi-calc .hero-steps li::before { content:counter(s); flex:none; width:24px; height:24px; border-radius:50%; background:var(--teal);
-    color:var(--navy-deep); font:500 13px/24px var(--head); text-align:center; }
-  #roi-calc .hero-card .lead { margin:0; }
-  #roi-calc .eyebrow { display:block; font:400 12px/1.2 var(--head); letter-spacing:1.5px; text-transform:uppercase; color:var(--teal); margin-bottom:10px; }
-
-  #roi-calc .cta-note { align-self:center; color:rgba(255,255,255,.85); font-size:.9rem; }
-
-  /* Fußzeile im Reese-Blau */
-  #roi-calc .brand-foot { display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:var(--navy-deep); color:rgba(255,255,255,.75);
-    padding:18px 32px; font-size:.85rem; }
-  #roi-calc .brand-foot img { width:120px; height:auto; }
-
-  /* Doppelten Seitentitel des Themes ausblenden (diese CSS-Datei lädt nur auf Seiten mit dem Rechner) */
-  body:has(#roi-calc) .wp-block-post-title, body:has(#roi-calc) .entry-header .entry-title { display:none; }
-
   #roi-calc .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
-  @media (max-width:760px) { #roi-calc .grid { grid-template-columns:minmax(0,1fr); } #roi-calc { padding:0 16px 28px; }
-    #roi-calc .panel, #roi-calc .result { padding:28px 18px; } #roi-calc .hero { padding:24px 16px; } #roi-calc .hero-card { padding:24px 20px; } #roi-calc input[type=number] { width:92px; } }
-  #roi-calc .panel { background:#fff; border:1px solid var(--line); border-top:3px solid var(--teal); padding:32px 28px;
-    box-shadow:0 2px 12px rgba(9,24,43,.06); }
+  @media (max-width:760px) { #roi-calc .grid { grid-template-columns:minmax(0,1fr); } 
+    #roi-calc .panel, #roi-calc .result { padding:28px 18px; } #roi-calc input[type=number] { width:92px; } }
+  #roi-calc .panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px 26px; position:relative; overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,61,102,.07); }
+  #roi-calc .panel::before { content:""; position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg, var(--navy), var(--teal)); }
 
-  #roi-calc .field { margin-bottom:22px; }
+  #roi-calc .field { margin-bottom:18px; }
   #roi-calc label { display:block; font-weight:600; color:#3f4a5a; font-size:.95rem; margin-bottom:6px; }
   #roi-calc .hint { display:block; font-weight:300; color:var(--text); font-size:.85rem; margin-top:1px; }
   #roi-calc .row { display:flex; gap:12px; align-items:center; }
   #roi-calc .unit { color:var(--text); font-size:.9rem; min-width:34px; }
 
   #roi-calc input[type=number], #roi-calc select { font:400 1rem/1.2 var(--body); color:#3f4a5a; height:42px; padding:0 12px;
-    border:1px solid var(--line); border-radius:0; background:#fff; transition:border-color .15s; }
+    border:1px solid var(--line); border-radius:8px; background:#fff; transition:border-color .15s; }
   #roi-calc input[type=number] { width:112px; text-align:right; font-variant-numeric:tabular-nums; }
   #roi-calc select { width:100%; cursor:pointer; }
   #roi-calc input[type=number]:hover, #roi-calc select:hover { border-color:#b9c0cc; }
@@ -87,7 +61,7 @@
   #roi-calc .summary { margin-top:28px; padding-top:8px; border-top:2px solid var(--teal); }
 
   /* Ergebnis in Reese-Blau */
-  #roi-calc .result { margin-top:24px; background:var(--navy); color:rgba(255,255,255,.85); padding:40px 32px; }
+  #roi-calc .result { margin-top:24px; border-radius:16px; background:linear-gradient(135deg, var(--navy-deep), var(--navy) 60%, #0a6aa0); color:rgba(255,255,255,.85); padding:40px 32px; }
   #roi-calc .result h2 { color:#fff; }
   #roi-calc .result .stat { border-color:rgba(255,255,255,.18); }
   #roi-calc .result .stat b { color:#fff; }
@@ -111,8 +85,8 @@
   #roi-calc .result :focus-visible { outline-color:#fff; }
 
   @media print {
-    #roi-calc .actions, #roi-calc input[type=range], #roi-calc .brand-foot, #roi-calc .hero-steps { display:none; }
-    #roi-calc .hero { background:none; padding:0; } #roi-calc .hero-card { box-shadow:none; padding:0; }
+    #roi-calc .actions, #roi-calc input[type=range] { display:none; }
+    .rl-header, .rl-hero, .rl-usp, .rl-cta, .rl-float { display:none !important; }
     #roi-calc .grid { grid-template-columns:1fr 1fr; }
     #roi-calc .result { background:#fff; color:var(--text); border:2px solid var(--navy); }
     #roi-calc .result h2, #roi-calc .result .stat b, #roi-calc .save-label, #roi-calc .result .stat.total span { color:var(--navy); }
@@ -126,3 +100,128 @@
   #roi-calc .stepper button { padding:0; border-radius:0; text-transform:none; letter-spacing:normal; }
   #roi-calc p { margin-left:0; margin-right:0; }
   #roi-calc .btn, #roi-calc .btn:hover, #roi-calc .btn:focus { text-decoration:none; box-shadow:none; }
+
+  #roi-calc .stepper input { border-radius:0; }
+  #roi-calc .stepper button:first-child { border-radius:8px 0 0 8px; }
+  #roi-calc .stepper button:last-child { border-radius:0 8px 8px 0; }
+
+/* ==========================================================================
+   Landingpage im Reese-Design (aktiv auf Seiten mit [roi_rechner])
+   Aufbau angelehnt an moderne Robotik-Seiten: dunkler Hero, Vorteilsleiste,
+   kompakter Rechner, Kontaktband, Fußzeile. Farben: Reese-Blau und -Türkis.
+   ========================================================================== */
+body.roi-landing { margin:0; background:#eef2f6; }
+body.roi-landing .wp-site-blocks { padding:0; }
+.rl { --navy:#005186; --navy-deep:#003d66; --ink:#0b2238; --teal:#5ebec8; --teal-soft:#6dc4cd; --line:#dde0e7;
+  --head:"Roboto", system-ui, sans-serif; --body:"Nunito Sans", system-ui, sans-serif;
+  font-family:var(--body); color:#4b5566; line-height:1.5; -webkit-font-smoothing:antialiased; }
+.rl *, .rl *::before, .rl *::after { box-sizing:border-box; }
+.rl a { color:inherit; }
+.rl-wrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+.rl h1, .rl h2 { font-family:var(--head); margin:0; }
+
+/* Buttons: Pille, Versalien wie auf reese-gmbh.de */
+.rl .rl-btn { display:inline-flex; align-items:center; justify-content:center; height:46px; padding:0 26px; border-radius:999px; border:1px solid transparent;
+  font:500 13px/1 var(--head); letter-spacing:1px; text-transform:uppercase; text-decoration:none; white-space:nowrap; transition:background-color .15s, color .15s, border-color .15s, transform .15s; }
+.rl .rl-btn:hover { transform:translateY(-1px); }
+.rl .rl-btn-teal { background:var(--teal); color:var(--ink); }
+.rl .rl-btn-teal:hover { background:#fff; }
+.rl .rl-btn-ghost { color:#fff; border-color:rgba(255,255,255,.5); }
+.rl .rl-btn-ghost:hover { background:rgba(255,255,255,.12); border-color:#fff; }
+.rl :focus-visible { outline:2px solid var(--teal); outline-offset:3px; }
+
+/* Kopfzeile */
+.rl-header { position:sticky; top:0; z-index:50; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); border-top:4px solid var(--navy); }
+.admin-bar .rl-header { top:32px; }
+.rl-header-in { display:flex; align-items:center; gap:24px; height:72px; }
+.rl-logo img { display:block; width:150px; height:auto; }
+.rl-nav { display:flex; gap:4px; margin:0 auto; background:#f1f4f8; border-radius:999px; padding:4px; }
+.rl-nav a { padding:9px 18px; border-radius:999px; font:500 14px/1 var(--head); color:var(--navy); text-decoration:none; }
+.rl-nav a:hover { background:#fff; box-shadow:0 1px 4px rgba(0,61,102,.12); }
+.rl-header-cta { display:flex; align-items:center; gap:18px; }
+.rl-tel { font:500 15px/1 var(--head); color:var(--navy) !important; text-decoration:none; }
+.rl-header .rl-btn { height:40px; padding:0 20px; }
+
+/* Hero */
+.rl-hero { position:relative; overflow:hidden; color:#fff;
+  background:radial-gradient(900px 420px at 85% 20%, rgba(94,190,200,.35), transparent 60%),
+             radial-gradient(700px 360px at 10% 110%, rgba(94,190,200,.18), transparent 60%),
+             linear-gradient(135deg, #00243f 0%, var(--navy-deep) 45%, var(--navy) 100%); }
+.rl-hero-in { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:48px; align-items:center; padding:64px 24px 96px; }
+.rl-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2);
+  font:500 12px/1.2 var(--head); letter-spacing:1px; text-transform:uppercase; color:#d8f1f4; }
+.rl-badge i { width:8px; height:8px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px rgba(94,190,200,.25); }
+.rl-hero h1 { font-size:clamp(2rem, 4.2vw, 3.3rem); font-weight:700; line-height:1.08; letter-spacing:-.01em; margin:18px 0 16px; color:#fff; text-wrap:balance; }
+.rl-hero p { font-size:1.1rem; color:rgba(255,255,255,.82); max-width:54ch; margin:0 0 28px; }
+.rl-hero-btns { display:flex; flex-wrap:wrap; gap:12px; }
+.rl-hero-card { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:20px; padding:28px 30px; backdrop-filter:blur(6px);
+  box-shadow:0 20px 50px rgba(0,20,40,.35); }
+.rl-hero-card h2 { font-size:1.2rem; font-weight:500; color:#fff; margin-bottom:16px; }
+.rl-hero-card ol { list-style:none; margin:0; padding:0; counter-reset:s; }
+.rl-hero-card li { counter-increment:s; display:flex; gap:14px; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.12); color:rgba(255,255,255,.85); }
+.rl-hero-card li:last-child { border-bottom:0; }
+.rl-hero-card li b { color:#fff; font-weight:600; }
+.rl-hero-card li::before { content:counter(s); flex:none; width:30px; height:30px; border-radius:50%; background:var(--teal); color:var(--ink); font:700 14px/30px var(--head); text-align:center; }
+.rl-hero-brands { margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,.18); font:500 12px/1 var(--head); letter-spacing:2px; text-transform:uppercase; color:var(--teal-soft); }
+
+/* Vorteilsleiste */
+.rl-usp { position:relative; z-index:2; margin-top:-56px; }
+.rl-usp-in { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); background:#fff; border-radius:16px; box-shadow:0 12px 34px rgba(0,61,102,.1); padding:0; }
+.rl-usp-in > div { padding:20px 22px; border-left:1px solid var(--line); position:relative; }
+.rl-usp-in > div:first-child { border-left:0; }
+.rl-usp-in > div::before { content:""; display:block; width:26px; height:3px; border-radius:2px; background:var(--teal); margin-bottom:10px; }
+.rl-usp b { display:block; font:600 15px/1.3 var(--head); color:var(--navy); }
+.rl-usp span { font-size:.88rem; }
+
+/* Rechner-Bereich */
+.rl-main { padding:32px 0 48px; scroll-margin-top:90px; }
+.rl-main .rl-wrap > *:not(#roi-calc) { max-width:none; }
+.rl #roi-calc .grid { gap:20px; }
+
+/* Kontaktband */
+.rl-cta { padding:0 0 56px; }
+.rl-cta-in { display:flex; align-items:center; justify-content:space-between; gap:24px 40px; flex-wrap:wrap; color:#fff; border-radius:20px; padding:36px 40px;
+  background:radial-gradient(500px 200px at 100% 0%, rgba(94,190,200,.4), transparent 70%), linear-gradient(135deg, var(--navy-deep), var(--navy)); }
+.rl-cta h2 { font-size:clamp(1.4rem, 2.4vw, 1.9rem); font-weight:700; color:#fff; margin-bottom:6px; }
+.rl-cta p { margin:0; color:rgba(255,255,255,.8); max-width:58ch; }
+.rl-cta-btns { display:flex; gap:12px; flex-wrap:wrap; }
+
+/* Fußzeile */
+.rl-footer { background:#00243f; color:rgba(255,255,255,.7); font-size:.92rem; }
+.rl-footer-in { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:32px; padding:44px 24px 28px; }
+.rl-footer img { display:block; width:130px; height:auto; margin-bottom:12px; }
+.rl-footer b { display:block; font:600 14px/1.3 var(--head); color:#fff; margin-bottom:8px; }
+.rl-footer p { margin:0; }
+.rl-footer a { text-decoration:none; }
+.rl-footer a:hover { color:var(--teal-soft); }
+.rl-copy { border-top:1px solid rgba(255,255,255,.12); padding-top:16px; padding-bottom:20px; font-size:.8rem; }
+
+/* Schnellkontakt rechts */
+.rl-float { position:fixed; right:16px; top:50%; transform:translateY(-50%); z-index:40; display:flex; flex-direction:column; gap:8px;
+  background:#fff; padding:8px; border-radius:16px; box-shadow:0 8px 24px rgba(0,61,102,.16); }
+.rl-float a { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:#eef6f8; }
+.rl-float a:hover { background:var(--teal); }
+.rl-float svg { width:20px; height:20px; fill:var(--navy); }
+
+@media (max-width:960px) {
+  .rl-nav { display:none; }
+  .rl-header-cta { margin-left:auto; }
+  .rl-hero-in { grid-template-columns:minmax(0,1fr); gap:28px; padding:44px 24px 88px; }
+  .rl-usp-in { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .rl-usp-in > div:nth-child(3) { border-left:0; }
+  .rl-usp-in > div:nth-child(n+3) { border-top:1px solid var(--line); }
+  .rl-footer-in { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:600px) {
+  .rl-wrap { padding:0 14px; }
+  .rl-tel { display:none; }
+  .rl-logo img { width:120px; }
+  .rl-hero-in { padding:36px 14px 90px; }
+  .rl-usp-in { grid-template-columns:minmax(0,1fr); }
+  .rl-usp-in > div { border-left:0 !important; border-top:1px solid var(--line); }
+  .rl-usp-in > div:first-child { border-top:0; }
+  .rl-cta-in { padding:28px 22px; }
+  .rl-footer-in { grid-template-columns:1fr; }
+  .rl-float { display:none; }
+  .admin-bar .rl-header { top:46px; }
+}

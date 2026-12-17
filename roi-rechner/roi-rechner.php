@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ROI-Rechner Reinigungsroboter
  * Description:       Interaktiver ROI-Rechner für Reinigungsroboter. Einbinden per Shortcode [roi_rechner] auf einer beliebigen Seite oder in einem Beitrag.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 5.0
  * Requires PHP:      7.0
  * Author:            Roboter38
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ROI_RECHNER_VERSION', '1.1.0' );
+define( 'ROI_RECHNER_VERSION', '1.2.0' );
 
 /**
  * CSS und JS registrieren. Geladen werden sie nur auf Seiten, die den Shortcode enthalten.
@@ -50,3 +50,19 @@ function roi_rechner_shortcode() {
 	return str_replace( '{{assets}}', $assets, file_get_contents( $file ) );
 }
 add_shortcode( 'roi_rechner', 'roi_rechner_shortcode' );
+
+/**
+ * Seiten mit dem Shortcode als Vollbild-Landingpage im Reese-Design ausgeben
+ * (eigener Kopf, Hero, Vorteile, Kontakt und Fußzeile statt Theme-Layout).
+ */
+function roi_rechner_template( $template ) {
+	global $post;
+	if ( is_singular() && $post instanceof WP_Post && has_shortcode( $post->post_content, 'roi_rechner' ) ) {
+		$landing = plugin_dir_path( __FILE__ ) . 'templates/landing.php';
+		if ( is_readable( $landing ) ) {
+			return $landing;
+		}
+	}
+	return $template;
+}
+add_filter( 'template_include', 'roi_rechner_template', 99 );
