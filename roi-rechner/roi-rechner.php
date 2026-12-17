@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ROI-Rechner Reinigungsroboter
  * Description:       Interaktiver ROI-Rechner für Reinigungsroboter. Einbinden per Shortcode [roi_rechner] auf einer beliebigen Seite oder in einem Beitrag.
- * Version:           1.4.1
+ * Version:           1.4.2
  * Requires at least: 5.0
  * Requires PHP:      7.0
  * Author:            Roboter38
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ROI_RECHNER_VERSION', '1.4.1' );
+define( 'ROI_RECHNER_VERSION', '1.4.2' );
 
 // Anfrageformular, Anfragen im Adminbereich und anonyme Nutzungsstatistik
 require_once __DIR__ . '/includes/anfragen.php';
@@ -136,7 +136,7 @@ function roi_rechner_head() {
 	}
 	$slug = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
 	if ( 'landing.php' === $tpl ) {
-		$desc = 'ROI-Rechner für Reinigungsroboter von Pudu, Gausium und Ikitbot: monatliche Ersparnis, Amortisation und Finanzierung in zwei Minuten berechnen. Beratung durch die Reese GmbH in Braunschweig.';
+		$desc = 'ROI-Rechner für Reinigungsroboter von Pudu und Gausium: monatliche Ersparnis, Amortisation und Finanzierung in zwei Minuten berechnen. Beratung durch die Reese GmbH in Braunschweig.';
 	} elseif ( 'impressum' === $slug ) {
 		$desc = 'Impressum der REESE GmbH, Dieselstraße 6, 38122 Braunschweig.';
 	} elseif ( 'datenschutz' === $slug ) {

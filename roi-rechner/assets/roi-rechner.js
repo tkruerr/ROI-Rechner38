@@ -26,9 +26,7 @@
     { name: "Gausium Omnie – Scheibenbürste", price: 29000, maint: 249, ideal: 5000, max: 12000, speed: 600, floors: ["hart", "industrie"], group: "s50" },
     { name: "Gausium Omnie – Walzenbürste", price: 29000, maint: 249, ideal: 5000, max: 12000, speed: 600, floors: ["hart", "industrie"], group: "s50" },
     { name: "Gausium Marvel", price: 34999, maint: 249, ideal: 12000, max: 30000, speed: 1500, floors: ["hart", "industrie"], group: "marvel" },
-    { name: "Gausium Scrubber 75", price: 48999, maint: 249, ideal: 15000, max: 30000, speed: 1200, floors: ["hart", "industrie"], group: "s75" },
-    { name: "Ikitbot S55", price: 16500, maint: 249, ideal: 3000, max: 8000, speed: 350, floors: ["hart"], group: "" },
-    { name: "Ikitbot S55 mit UV-Licht", price: 18500, maint: 249, ideal: 3000, max: 8000, speed: 350, floors: ["hart"], group: "" }
+    { name: "Gausium Scrubber 75", price: 48999, maint: 249, ideal: 15000, max: 30000, speed: 1200, floors: ["hart", "industrie"], group: "s75" }
   ];
   // groups = für welche Roboter-Gruppen die Station passt
   var STATIONS = [

@@ -26,14 +26,14 @@ include __DIR__ . '/parts/header.php';
           <li><span><b>Roboter &amp; Finanzierung</b> wählen</span></li>
           <li><span><b>Ersparnis</b> ablesen und Angebot anfragen</span></li>
         </ol>
-        <div class="rl-hero-brands">Pudu · Gausium · Ikitbot</div>
+        <div class="rl-hero-brands">Pudu · Gausium</div>
       </div>
     </div>
   </section>
 
   <section class="rl-usp" id="vorteile" aria-label="Vorteile">
     <div class="rl-wrap"><div class="rl-usp-in">
-      <div><b>Starke Marken</b><span>Pudu, Gausium &amp; Ikitbot</span></div>
+      <div><b>Starke Marken</b><span>Pudu &amp; Gausium</span></div>
       <div><b>Flexibel finanzieren</b><span>Kauf oder Leasing 24–72 Monate</span></div>
       <div><b>Rundum betreut</b><span>Wartung &amp; Service-Stationen</span></div>
       <div><b>Persönlich vor Ort</b><span>Reese GmbH in Braunschweig</span></div>
