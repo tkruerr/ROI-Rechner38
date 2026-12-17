@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ROI-Rechner Reinigungsroboter
  * Description:       Interaktiver ROI-Rechner für Reinigungsroboter. Einbinden per Shortcode [roi_rechner] auf einer beliebigen Seite oder in einem Beitrag.
- * Version:           1.4.0
+ * Version:           1.4.1
  * Requires at least: 5.0
  * Requires PHP:      7.0
  * Author:            Roboter38
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ROI_RECHNER_VERSION', '1.4.0' );
+define( 'ROI_RECHNER_VERSION', '1.4.1' );
 
 // Anfrageformular, Anfragen im Adminbereich und anonyme Nutzungsstatistik
 require_once __DIR__ . '/includes/anfragen.php';
