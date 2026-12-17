@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ROI-Rechner Reinigungsroboter
  * Description:       Interaktiver ROI-Rechner für Reinigungsroboter. Einbinden per Shortcode [roi_rechner] auf einer beliebigen Seite oder in einem Beitrag.
- * Version:           1.2.1
+ * Version:           1.3.0
  * Requires at least: 5.0
  * Requires PHP:      7.0
  * Author:            Roboter38
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ROI_RECHNER_VERSION', '1.2.1' );
+define( 'ROI_RECHNER_VERSION', '1.3.0' );
 
 /**
  * CSS und JS registrieren. Geladen werden sie nur auf Seiten, die den Shortcode enthalten.
@@ -25,9 +25,8 @@ function roi_rechner_register_assets() {
 	wp_register_style( 'roi-rechner', $url . 'roi-rechner.css', array(), ROI_RECHNER_VERSION );
 	wp_register_script( 'roi-rechner', $url . 'roi-rechner.js', array(), ROI_RECHNER_VERSION, true );
 
-	// CSS früh im <head> laden, wenn die aktuelle Seite den Shortcode enthält (verhindert kurzes Aufblitzen ohne Styles).
-	global $post;
-	if ( is_singular() && $post instanceof WP_Post && has_shortcode( $post->post_content, 'roi_rechner' ) ) {
+	// CSS früh im <head> laden, wenn eine Seite im Reese-Design ausgegeben wird.
+	if ( roi_rechner_design_template() ) {
 		wp_enqueue_style( 'roi-rechner' );
 	}
 }
@@ -51,16 +50,56 @@ function roi_rechner_shortcode() {
 }
 add_shortcode( 'roi_rechner', 'roi_rechner_shortcode' );
 
+/** URL des Assets-Ordners. */
+function roi_rechner_assets_url() {
+	return plugin_dir_url( __FILE__ ) . 'assets/';
+}
+
+/** Prüft, ob ein Beitrag den Rechner enthält. */
+function roi_rechner_has_calc( $post ) {
+	return $post instanceof WP_Post && has_shortcode( $post->post_content, 'roi_rechner' );
+}
+
+/** URL der ersten veröffentlichten Seite mit dem Rechner (Fallback: Startseite). */
+function roi_rechner_calc_url() {
+	static $url = null;
+	if ( null === $url ) {
+		$url = home_url( '/' );
+		foreach ( get_pages( array( 'post_status' => 'publish' ) ) as $page ) {
+			if ( roi_rechner_has_calc( $page ) ) {
+				$url = get_permalink( $page );
+				break;
+			}
+		}
+	}
+	return $url;
+}
+
 /**
- * Seiten mit dem Shortcode als Vollbild-Landingpage im Reese-Design ausgeben
- * (eigener Kopf, Hero, Vorteile, Kontakt und Fußzeile statt Theme-Layout).
+ * Welche Vorlage im Reese-Design gilt für die aktuelle Anfrage?
+ * - Seite mit Rechner und Startseite ohne statische Seite: Landingpage
+ * - alle anderen Seiten (Impressum, Datenschutz …): Inhaltsseite
  */
+function roi_rechner_design_template() {
+	if ( is_admin() || is_feed() || is_embed() ) {
+		return '';
+	}
+	if ( is_front_page() && is_home() ) {
+		return 'landing.php';
+	}
+	if ( is_page() ) {
+		return roi_rechner_has_calc( get_queried_object() ) ? 'landing.php' : 'page.php';
+	}
+	return '';
+}
+
+/** Theme-Vorlage durch die Reese-Vorlage ersetzen. */
 function roi_rechner_template( $template ) {
-	global $post;
-	if ( is_singular() && $post instanceof WP_Post && has_shortcode( $post->post_content, 'roi_rechner' ) ) {
-		$landing = plugin_dir_path( __FILE__ ) . 'templates/landing.php';
-		if ( is_readable( $landing ) ) {
-			return $landing;
+	$name = roi_rechner_design_template();
+	if ( $name ) {
+		$file = plugin_dir_path( __FILE__ ) . 'templates/' . $name;
+		if ( is_readable( $file ) ) {
+			return $file;
 		}
 	}
 	return $template;

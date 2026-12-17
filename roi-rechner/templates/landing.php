@@ -1,40 +1,12 @@
 <?php
 /**
- * Vollbild-Landingpage für Seiten mit [roi_rechner].
- * Ersetzt Kopf- und Fußbereich des Themes durch einen Reese-Auftritt.
+ * Vollbild-Landingpage für Seiten mit [roi_rechner] (und die Startseite).
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-$roi_assets = plugin_dir_url( dirname( __FILE__ ) ) . 'assets/';
-?><!DOCTYPE html>
-<html <?php language_attributes(); ?>>
-<head>
-<meta charset="<?php bloginfo( 'charset' ); ?>">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<?php wp_head(); ?>
-</head>
-<body <?php body_class( 'roi-landing' ); ?>>
-<?php wp_body_open(); ?>
-<div class="rl">
-
-  <header class="rl-header">
-    <div class="rl-wrap rl-header-in">
-      <a class="rl-logo" href="https://www.reese-gmbh.de" aria-label="Reese GmbH – zur Website">
-        <img src="<?php echo esc_url( $roi_assets . 'reese_logo.svg' ); ?>" alt="Reese GmbH" width="150" height="40">
-      </a>
-      <nav class="rl-nav" aria-label="Seitennavigation">
-        <a href="#rechner">ROI-Rechner</a>
-        <a href="#vorteile">Vorteile</a>
-        <a href="#kontakt">Kontakt</a>
-      </nav>
-      <div class="rl-header-cta">
-        <a class="rl-tel" href="tel:+49531289289">0531 289289</a>
-        <a class="rl-btn rl-btn-teal" href="mailto:t.krueger@reese-gmbh.de?subject=Anfrage%20Reinigungsroboter">Jetzt anfragen</a>
-      </div>
-    </div>
-  </header>
-
+include __DIR__ . '/parts/header.php';
+?>
   <section class="rl-hero">
     <div class="rl-wrap rl-hero-in">
       <div class="rl-hero-text">
@@ -70,54 +42,17 @@ $roi_assets = plugin_dir_url( dirname( __FILE__ ) ) . 'assets/';
   <main class="rl-main" id="rechner">
     <div class="rl-wrap">
       <?php
-      while ( have_posts() ) {
-          the_post();
-          the_content();
+      if ( is_singular() ) {
+          while ( have_posts() ) {
+              the_post();
+              the_content();
+          }
+      } else {
+          // Startseite ohne eigene Seite: Rechner direkt ausgeben.
+          echo do_shortcode( '[roi_rechner]' );
       }
       ?>
     </div>
   </main>
 
-  <section class="rl-cta" id="kontakt">
-    <div class="rl-wrap"><div class="rl-cta-in">
-      <div>
-        <h2>Lassen Sie uns über Ihre Fläche sprechen.</h2>
-        <p>Wir prüfen Ihre Zahlen, beraten Sie persönlich und melden uns innerhalb von 24 Stunden.</p>
-      </div>
-      <div class="rl-cta-btns">
-        <a class="rl-btn rl-btn-teal" href="mailto:t.krueger@reese-gmbh.de?subject=Anfrage%20Reinigungsroboter">Angebot anfragen</a>
-        <a class="rl-btn rl-btn-ghost" href="tel:+49531289289">0531 289289</a>
-      </div>
-    </div></div>
-  </section>
-
-  <footer class="rl-footer">
-    <div class="rl-wrap rl-footer-in">
-      <div>
-        <img src="<?php echo esc_url( $roi_assets . 'reese_logo_white.svg' ); ?>" alt="Reese GmbH" width="130" height="35">
-        <p>Ihr Partner in Braunschweig für Büro, Digitalisierung und Reinigungsrobotik.</p>
-      </div>
-      <div>
-        <b>Reese GmbH</b>
-        <p>Dieselstraße 6<br>38122 Braunschweig</p>
-      </div>
-      <div>
-        <b>Kontakt</b>
-        <p><a href="tel:+49531289289">Telefon 0531 289289</a><br><a href="mailto:info@reese-gmbh.de">info@reese-gmbh.de</a></p>
-      </div>
-      <div>
-        <b>Rechtliches</b>
-        <p><a href="<?php echo esc_url( home_url( '/impressum/' ) ); ?>">Impressum</a><br><a href="<?php echo esc_url( home_url( '/datenschutz/' ) ); ?>">Datenschutz</a></p>
-      </div>
-    </div>
-    <div class="rl-wrap rl-copy">© <?php echo esc_html( gmdate( 'Y' ) ); ?> Reese GmbH Braunschweig</div>
-  </footer>
-
-  <div class="rl-float" aria-label="Schnellkontakt">
-    <a href="tel:+49531289289" aria-label="Anrufen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></a>
-    <a href="mailto:t.krueger@reese-gmbh.de?subject=Anfrage%20Reinigungsroboter" aria-label="E-Mail schreiben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></a>
-  </div>
-</div>
-<?php wp_footer(); ?>
-</body>
-</html>
+<?php include __DIR__ . '/parts/footer.php'; ?>

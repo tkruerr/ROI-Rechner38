@@ -1,0 +1,37 @@
+<?php
+/**
+ * Gemeinsamer Kopf im Reese-Design (Dokumentkopf + Kopfzeile).
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+$roi_assets = roi_rechner_assets_url();
+$roi_calc   = roi_rechner_calc_url();
+?><!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo( 'charset' ); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<?php wp_head(); ?>
+</head>
+<body <?php body_class( 'roi-landing' ); ?>>
+<?php wp_body_open(); ?>
+<div class="rl">
+
+  <header class="rl-header">
+    <div class="rl-wrap rl-header-in">
+      <a class="rl-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Reese GmbH – Startseite">
+        <img src="<?php echo esc_url( $roi_assets . 'reese_logo.svg' ); ?>" alt="Reese GmbH" width="150" height="40">
+      </a>
+      <nav class="rl-nav" aria-label="Seitennavigation">
+        <a href="<?php echo esc_url( $roi_calc . '#rechner' ); ?>">ROI-Rechner</a>
+        <a href="<?php echo esc_url( $roi_calc . '#vorteile' ); ?>">Vorteile</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+      <div class="rl-header-cta">
+        <a class="rl-tel" href="tel:+49531289289">0531 289289</a>
+        <a class="rl-btn rl-btn-teal" href="mailto:t.krueger@reese-gmbh.de?subject=Anfrage%20Reinigungsroboter">Jetzt anfragen</a>
+      </div>
+    </div>
+  </header>
+

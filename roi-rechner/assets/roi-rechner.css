@@ -225,3 +225,16 @@ body.roi-landing .wp-site-blocks { padding:0; }
   .rl-float { display:none; }
   .admin-bar .rl-header { top:46px; }
 }
+
+/* Inhaltsseiten (Impressum, Datenschutz …) */
+.rl-hero-sm .rl-wrap { padding-top:44px; padding-bottom:88px; }
+.rl-hero-sm h1 { font-size:clamp(1.8rem, 3.4vw, 2.6rem); margin:14px 0 0; }
+.rl-page { padding-top:0; margin-top:-56px; position:relative; z-index:2; }
+.rl-content { background:#fff; border-radius:16px; box-shadow:0 12px 34px rgba(0,61,102,.1); padding:40px 48px; max-width:860px; position:relative; overflow:hidden; }
+.rl-content::before { content:""; position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg, var(--navy), var(--teal)); }
+.rl-content > :first-child { margin-top:0; }
+.rl-content h2 { font-family:var(--head); font-size:1.3rem; font-weight:500; color:var(--navy); margin:32px 0 10px; }
+.rl-content p, .rl-content li { font-size:1rem; line-height:1.65; color:#4b5566; margin:0 0 14px; }
+.rl-content a { color:var(--navy); text-decoration:underline; text-decoration-color:var(--teal); text-underline-offset:3px; }
+.rl-content strong { color:#2f3a4a; }
+@media (max-width:600px) { .rl-content { padding:28px 20px; } }
