@@ -7,42 +7,51 @@
   //         beim Phantas die von Gausium genannte Praxisleistung). Dient der Prüfung, ob das Zeitfenster reicht.
   // floors = geeignete Bodenarten: "hart" (Fliesen, PVC, Linoleum), "teppich" (Teppich/gemischt), "industrie" (Beton, Halle).
   //          Richtwerte aus den Herstellerangaben zu den Reinigungsarten (Scheuern, Saugen, Kehren) – bitte bei Bedarf anpassen.
-  // shortcut: MT1 Vac/Max wie MT1 Standard angenommen. SH1 und Orionstar vorerst entfernt (keine Wartungs-/Flächendaten).
+  // Sortiment laut terra-robotics.de, Preise netto (UVP), Stand 17.12.2026. Ikitbot nicht mehr im Programm.
+  // speed = praktische Flächenleistung (m²/h), etwa 50 % der Herstellerangabe bzw. die angegebene Praxisleistung.
+  // ET1: Pudu-Datenblatt 300–720 m²/h, Laufzeit 2,5–4 h. Vacuum 40: Praxisleistung 350–600 m²/h (Terra).
+  // MT1: Herstellerangabe Standard 1.800, Vac 1.400, Max 2.200 m²/h.
   var ROBOTS = [
-    { name: "Pudu CC1", price: 19000, maint: 249, ideal: 3000, max: 8000, speed: 350, floors: ["hart", "teppich"], group: "cc1" },
-    { name: "Pudu CC1 2025", price: 19000, maint: 249, ideal: 3000, max: 8000, speed: 350, floors: ["hart", "teppich"], group: "cc1" },
+    { name: "Pudu CC1 2025", price: 18900, maint: 249, ideal: 3000, max: 8000, speed: 350, floors: ["hart", "teppich"], group: "cc1" },
     { name: "Pudu CC1 Pro (grau/gelb)", price: 20000, maint: 249, ideal: 3000, max: 8000, speed: 400, floors: ["hart", "teppich"], group: "cc1" },
     { name: "Pudu CC1 Pro (schwarz)", price: 21000, maint: 249, ideal: 3000, max: 8000, speed: 400, floors: ["hart", "teppich"], group: "cc1" },
+    { name: "Pudu CC1 Pro Disc (grün)", price: 20000, maint: 249, ideal: 3000, max: 8000, speed: 400, floors: ["hart"], group: "cc1" },
+    { name: "Pudu CC1 Pro Disc (schwarz)", price: 21000, maint: 249, ideal: 3000, max: 8000, speed: 400, floors: ["hart"], group: "cc1" },
+    { name: "Pudu ET1", price: 12000, maint: 249, ideal: 1500, max: 3000, speed: 300, floors: ["hart"], group: "et1" },
     { name: "Pudu MT1", price: 17900, maint: 249, ideal: 10000, max: 20000, speed: 900, floors: ["industrie"], group: "mt1" },
-    { name: "Pudu MT1 Vac", price: 17900, maint: 249, ideal: 10000, max: 20000, speed: 900, floors: ["industrie", "hart"], group: "mt1" },
-    { name: "Pudu MT1 Max", price: 23000, maint: 249, ideal: 10000, max: 20000, speed: 900, floors: ["industrie"], group: "mt1" },
-    { name: "Pudu BG1 Pro", price: 29500, maint: 249, ideal: 10000, max: 20000, speed: 1000, floors: ["hart", "industrie"], group: "" },
+    { name: "Pudu MT1 Vac", price: 17900, maint: 249, ideal: 8000, max: 16000, speed: 700, floors: ["industrie", "hart"], group: "mt1" },
+    { name: "Pudu MT1 Max", price: 23000, maint: 249, ideal: 12000, max: 25000, speed: 1100, floors: ["industrie"], group: "mt1" },
+    { name: "Pudu BG1 Pro", price: 29500, maint: 249, ideal: 10000, max: 20000, speed: 1000, floors: ["hart", "industrie"], group: "bg1" },
     { name: "Gausium Phantas", price: 12999, maint: 249, ideal: 1500, max: 4000, speed: 500, floors: ["hart", "teppich"], group: "phantas" },
-    { name: "Gausium Phantas Extra", price: 13999, maint: 249, ideal: 1500, max: 4000, speed: 500, floors: ["hart", "teppich"], group: "phantas" },
-    { name: "Gausium Beetle", price: 15999, maint: 249, ideal: 12000, max: 30000, speed: 1500, floors: ["hart"], group: "beetle" },
+    { name: "Gausium Vacuum 40", price: 24999, maint: 249, ideal: 3000, max: 8000, speed: 450, floors: ["teppich", "hart"], group: "vc40" },
+    { name: "Gausium Beetle Pro", price: 15999, maint: 249, ideal: 12000, max: 30000, speed: 1500, floors: ["hart"], group: "beetle" },
+    { name: "Gausium Beetle V2.0", price: 19999, maint: 249, ideal: 12000, max: 30000, speed: 1500, floors: ["hart"], group: "beetle" },
     { name: "Gausium Mira", price: 17999, maint: 249, ideal: 3000, max: 8000, speed: 1000, floors: ["hart"], group: "mira" },
-    { name: "Gausium Scrubber 50 – Scheibenbürste", price: 29000, maint: 249, ideal: 5000, max: 12000, speed: 600, floors: ["hart", "industrie"], group: "s50" },
-    { name: "Gausium Scrubber 50 – Walzenbürste", price: 29000, maint: 249, ideal: 5000, max: 12000, speed: 600, floors: ["hart", "industrie"], group: "s50" },
+    { name: "Gausium Scrubber 50 Pro – Scheibenbürste", price: 29000, maint: 249, ideal: 5000, max: 12000, speed: 600, floors: ["hart", "industrie"], group: "s50" },
+    { name: "Gausium Scrubber 50 Pro – Walzenbürste", price: 29000, maint: 249, ideal: 5000, max: 12000, speed: 600, floors: ["hart", "industrie"], group: "s50" },
     { name: "Gausium Omnie – Scheibenbürste", price: 29000, maint: 249, ideal: 5000, max: 12000, speed: 600, floors: ["hart", "industrie"], group: "s50" },
     { name: "Gausium Omnie – Walzenbürste", price: 29000, maint: 249, ideal: 5000, max: 12000, speed: 600, floors: ["hart", "industrie"], group: "s50" },
-    { name: "Gausium Marvel", price: 34999, maint: 249, ideal: 12000, max: 30000, speed: 1500, floors: ["hart", "industrie"], group: "marvel" },
+    { name: "Gausium Marvel", price: 32999, maint: 249, ideal: 12000, max: 30000, speed: 1500, floors: ["hart", "industrie"], group: "marvel" },
+    { name: "Gausium Marvel (IEC-Version)", price: 33999, maint: 249, ideal: 12000, max: 30000, speed: 1500, floors: ["hart", "industrie"], group: "marvel" },
     { name: "Gausium Scrubber 75", price: 48999, maint: 249, ideal: 15000, max: 30000, speed: 1200, floors: ["hart", "industrie"], group: "s75" }
   ];
   // groups = für welche Roboter-Gruppen die Station passt
   var STATIONS = [
     { name: "Ohne Service-Station", price: 0, groups: null },
-    { name: "Pudu Chargingstation", price: 730,  groups: ["cc1", "mt1"] },
-    { name: "Pudu Dockingstation", price: 1460, groups: ["cc1"] },
-    { name: "Pudu selbstreinigende Dockingstation (Set)", price: 2500, groups: ["cc1"] },
-    { name: "Pudu mobiler Wassertank", price: 1200, groups: ["cc1"] },
-    { name: "Gausium Charging Dock", price: 1000, groups: ["phantas", "beetle"] },
-    { name: "Gausium Work Station Phantas", price: 2000, groups: ["phantas"] },
+    { name: "Pudu CC1 Ladestation", price: 878, groups: ["cc1"] },
+    { name: "Pudu CC1 Docking Station", price: 1460, groups: ["cc1"] },
+    { name: "Pudu CC1 selbstreinigende Docking Station", price: 2500, groups: ["cc1"] },
+    { name: "Pudu MT1 Ladestation", price: 878, groups: ["mt1"] },
+    { name: "Pudu MT1 Station mit automatischer Entleerung", price: 2467, groups: ["mt1"] },
+    { name: "Pudu BG1 Docking Station", price: 2398, groups: ["bg1"] },
+    { name: "Gausium Ladedock CD-04 (Phantas)", price: 1000, groups: ["phantas", "beetle"] },
+    { name: "Gausium Workstation WS-03 (Phantas)", price: 2000, groups: ["phantas"] },
     { name: "Gausium Workstation Mira", price: 3000, groups: ["mira"] },
-    { name: "Gausium Charging Dock Scrubber 50/Omnie", price: 2000, groups: ["s50"] },
-    { name: "Gausium Work Station Scrubber 50/Omnie", price: 4000, groups: ["s50"] },
-    { name: "Gausium Workstation Marvel", price: 3000, groups: ["marvel"] },
-    { name: "Gausium Work Station Scrubber 75", price: 6000, groups: ["s75"] },
-    { name: "Gausium mobiler Wassertank", price: 1000, groups: ["phantas", "beetle", "mira", "s50", "marvel", "s75"] }
+    { name: "Gausium Ladestation CD-01 (Scrubber 50/Omnie)", price: 2000, groups: ["s50"] },
+    { name: "Gausium Workstation WS-01 (Scrubber 50/Omnie)", price: 3000, groups: ["s50"] },
+    { name: "Gausium Workstation Marvel", price: 4000, groups: ["marvel"] },
+    { name: "Gausium Workstation WS-02 (Scrubber 75)", price: 6000, groups: ["s75"] },
+    { name: "Gausium mobiler Wassertank MS-01", price: 1000, groups: ["phantas", "beetle", "mira", "s50", "marvel", "s75"] }
   ];
   // Leasing: Mietsätze in % pro Monat laut Mercator-Leasing, Stand 10.12.2026, monatlich im Voraus.
   // Der Satz hängt vom gesamten Objektwert (netto) ab: Spalte i gilt ab TIERS[i] €.
