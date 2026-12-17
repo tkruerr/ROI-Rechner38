@@ -418,3 +418,9 @@ a.rl-contact-card:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgb
 .rl-footer b { margin-bottom:10px; }
 .rl-contact-head { display:block; }
 .rl-contact-head p { margin-top:8px; }
+
+/* v1.3.3 – Social-Media-Knöpfe */
+.rl-social { display:flex; gap:10px; list-style:none; margin:18px 0 0; padding:0; }
+.rl-social a { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); color:#fff; transition:background .2s, border-color .2s, transform .2s; }
+.rl-social a:hover, .rl-social a:focus-visible { background:var(--teal); border-color:var(--teal); color:#00243f; transform:translateY(-2px); }
+.rl-social svg { width:19px; height:19px; fill:currentColor; }
