@@ -12,7 +12,7 @@ include __DIR__ . '/parts/header.php';
     <div class="rl-wrap rl-hero-in">
       <div class="rl-hero-text">
         <span class="rl-badge"><i></i>Reinigungsrobotik von Reese aus Braunschweig</span>
-        <h1>Lohnt sich ein Reinigungs&shy;roboter für Ihre Fläche?</h1>
+        <h1>Lohnt sich ein Reinigungsroboter für Ihre Fläche?</h1>
         <p>Berechnen Sie in zwei Minuten Ihre monatliche Ersparnis, die Amortisation und die passende Finanzierung. Unverbindlich und sofort.</p>
         <div class="rl-hero-btns">
           <a class="rl-btn rl-btn-teal" href="#rechner">Jetzt berechnen</a>
