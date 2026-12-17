@@ -539,15 +539,20 @@
 
   // ---------- PDF-Auswertung (Druckansicht, im Druckdialog "Als PDF speichern") ----------
   function report(x) {
-    var o = x.o, date = new Date().toLocaleDateString("de-DE");
+    var o = x.o, date = new Date().toLocaleDateString("de-DE"), rp = $("roi-print");
     var tr = function (a, b) { return "<tr><td>" + a + "</td><td>" + b + "</td></tr>"; };
-    var chart = $("chart-svg") ? $("chart-svg").outerHTML.replace('id="chart-svg"', "") : "";
-    return '<div class="rp-head">' + ($("roi-print").dataset.logo ? '<img src="' + esc($("roi-print").dataset.logo) + '" alt="Reese GmbH">' : "") +
-      "<div><h1>ROI-Auswertung Reinigungsroboter</h1><p>Erstellt am " + date + " auf roboter38.de · alle Preise netto zzgl. MwSt.</p></div></div>" +
-      '<div class="rp-hero"><div><span>Ersparnis pro Monat</span><b>' + eur.format(x.save) + "</b></div><div><span>pro Jahr</span><b>" + eur.format(x.save * 12) +
-      "</b></div><div><span>" + (x.buy ? "Amortisation" : "Wirtschaftlich ab") + "</span><b>" + $("o-payback").textContent + "</b></div><div><span>Freie Stunden</span><b>" +
-      num.format(x.freeHours) + " Std./Monat</b></div></div>" +
-      '<div class="rp-cols"><table><caption>Ihre Eingaben</caption>' +
+    // Diagramm kopieren; IDs umbenennen, damit Clip-Pfade nicht mit dem (ausgeblendeten) Original kollidieren
+    var chart = $("chart-svg") ? $("chart-svg").outerHTML.replace('id="chart-svg"', "")
+      .replace(/id="([^"]+)"/g, 'id="$1-rp"').replace(/url\(#([^)]+)\)/g, "url(#$1-rp)") : "";
+    var logo = rp.dataset.logoWhite || rp.dataset.logo;
+    return '<header class="rp-top">' + (logo ? '<img src="' + esc(logo) + '" alt="Reese GmbH">' : "") +
+      '<div class="rp-title"><h1>ROI-Auswertung</h1><p>Reinigungsroboter · erstellt am ' + date + " auf roboter38.de</p></div></header>" +
+      '<section class="rp-hero"><div class="rp-save"><span>Ersparnis pro Monat</span><b>' + eur.format(x.save) + "</b><small>" +
+      eur.format(x.save * 12) + " pro Jahr</small></div>" +
+      '<div class="rp-kpi"><span>' + (x.buy ? "Amortisation" : "Wirtschaftlich ab") + "</span><b>" + $("o-payback").textContent + "</b></div>" +
+      '<div class="rp-kpi"><span>Freie Stunden</span><b>' + num.format(x.freeHours) + " Std.</b><small>pro Monat</small></div>" +
+      '<div class="rp-kpi"><span>Ihr Roboter</span><b>' + o.count + " × " + esc(x.robot.name) + "</b><small>" + esc(x.fin.name) + "</small></div></section>" +
+      '<section class="rp-cols"><div class="rp-card"><h2><i>1</i>Ihre Eingaben</h2><table>' +
       (o.preset ? tr("Branche", esc(PRESETS[o.preset].name)) : "") +
       tr("Fläche", m2(o.area) + " " + FLOORS[o.floor]) +
       tr("Reinigungsart", TASKS[o.task]) + tr("Einsatzort", ENVS[o.env] + ", " + LEVELS[o.levels]) +
@@ -557,18 +562,20 @@
       tr("Anteil Roboter", num.format(o.auto) + " %") + tr("Zeitfenster pro Reinigung", num.format(o.window) + " Std.") +
       tr("Roboter", o.count + " × " + esc(x.robot.name)) + tr("Service-Station", esc(x.station.name)) +
       tr("Finanzierung", esc(x.fin.name) + (x.buy ? " (Zins " + num.format(o.zins) + " %, Restwert " + num.format(o.rv) + " %)" : "")) +
-      '</table><table><caption>Kosten pro Monat</caption>' +
+      '</table></div><div class="rp-card"><h2><i>2</i>Kosten pro Monat</h2><table>' +
       tr("Reinigungskosten heute (" + num.format(x.hours) + " Std.)", eur.format(x.current)) +
       tr($("l-fin").textContent.replace(" / Monat", ""), eur.format(x.finRobot)) + tr("Service-Station", eur.format(x.finStation)) +
       tr("Wartungsvertrag", eur.format(x.maint)) + tr("Strom und Verschleiß", eur.format(x.run)) +
       tr("Restliche Handreinigung (" + num.format(x.manualHours) + " Std.)", eur.format(x.manual)) +
       tr("Weitere laufende Kosten", eur.format(x.rest)) + '<tr class="sum"><td>Neue Kosten</td><td>' + eur.format(x.newCost) + "</td></tr>" +
-      tr($("l-term").textContent, eur.format(x.termSave)) + tr("Roboter-Laufzeit", num.format(x.runtime) + " Std. pro Reinigung") +
-      "</table></div>" +
-      '<div class="rp-chart"><h2>So viel haben Sie schon gespart</h2>' + chart + "<p>" + esc($("chart-caption").textContent) + "</p></div>" +
+      '<tr class="hl"><td>' + $("l-term").textContent + "</td><td>" + eur.format(x.termSave) + "</td></tr>" +
+      tr("Roboter-Laufzeit", num.format(x.runtime) + " Std. pro Reinigung") +
+      "</table></div></section>" +
+      '<section class="rp-card rp-chart"><h2><i>3</i>So viel haben Sie schon gespart</h2>' + chart + "<p>" + esc($("chart-caption").textContent) + "</p></section>" +
       '<p class="rp-note">Alle Preise netto zzgl. MwSt., unverbindliche Preisempfehlung (UVP). Unverbindliche Beispielkalkulation; tatsächliche Einsparungen hängen von Fläche, Einsatzzeiten, Reinigungsprozess und Standort ab. ' +
       "Leasing laut Mercator-Leasing (Stand 10.12.2026), vorbehaltlich Bonitätsprüfung.</p>" +
-      '<p class="rp-contact">Ihr Ansprechpartner: Tim Krüger · ' + esc(CFG.contact || CONTACT) + " · www.roboter38.de</p>";
+      '<footer class="rp-foot"><div><span>Ihr Ansprechpartner</span><b>Tim Krüger</b>' + esc(CFG.contact || CONTACT) + " · +49 531 289289</div>" +
+      "<div><span>REESE GmbH</span>Dieselstraße 6 · 38122 Braunschweig<br>www.roboter38.de · www.reese-gmbh.de</div></footer>";
   }
   $("btn-pdf").addEventListener("click", function () {
     if (!last) return;

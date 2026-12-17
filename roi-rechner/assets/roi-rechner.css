@@ -544,35 +544,6 @@ a.rl-contact-card:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgb
   html.roi-printing .roi-print { display:block !important; color:#3f4a5a; font:400 10.5pt/1.45 "Nunito Sans", system-ui, sans-serif; }
   html.roi-printing body { background:#fff !important; margin:0 !important; padding:0 !important; }
   @page { size:A4; margin:14mm; }
-  #roi-print .rp-head { display:flex; align-items:center; gap:18px; padding-bottom:10px; border-bottom:2px solid #5ebec8; }
-  #roi-print .rp-head img { height:40px; width:auto; }
-  #roi-print h1 { font:500 17pt/1.2 "Roboto", sans-serif; color:#005186; margin:0; }
-  #roi-print h2 { font:500 12pt/1.2 "Roboto", sans-serif; color:#005186; margin:0 0 6px; display:block; }
-  #roi-print .rp-head p { margin:2px 0 0; font-size:9pt; }
-  #roi-print .rp-hero { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:14px 0; }
-  #roi-print .rp-hero div { border:1px solid #dde0e7; border-radius:8px; padding:8px 10px; }
-  #roi-print .rp-hero span { display:block; font-size:8.5pt; text-transform:uppercase; letter-spacing:.5px; }
-  #roi-print .rp-hero b { font:500 13pt/1.3 "Roboto", sans-serif; color:#005186; }
-  #roi-print .rp-cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  #roi-print table { width:100%; border-collapse:collapse; font-size:9.5pt; }
-  #roi-print caption { text-align:left; font:500 11pt "Roboto", sans-serif; color:#005186; padding-bottom:4px; }
-  #roi-print td { padding:4px 0; border-bottom:1px solid #e6e9ef; vertical-align:top; }
-  #roi-print td + td { text-align:right; padding-left:8px; font-weight:600; }
-  #roi-print tr.sum td { border-top:1.5px solid #005186; color:#005186; }
-  #roi-print .rp-chart { margin-top:14px; break-inside:avoid; }
-  #roi-print .rp-chart svg { width:100%; height:auto; }
-  #roi-print .rp-chart .grid { stroke:#e2e6ec; }
-  #roi-print .rp-chart .axis { fill:#666677; font:11px sans-serif; }
-  #roi-print .rp-chart .l-today { fill:none; stroke:#8a94a6; stroke-width:2; stroke-dasharray:6 5; }
-  #roi-print .rp-chart .l-robot { fill:none; stroke:#005186; stroke-width:3; }
-  #roi-print .rp-chart .end-label { fill:#666677; font:500 12px sans-serif; }
-  #roi-print .rp-chart .end-label.robot { fill:#005186; }
-  #roi-print .rp-chart .be { stroke:#8a94a6; stroke-dasharray:2 4; }
-  #roi-print .rp-chart .be-label { fill:#005186; font:500 11px sans-serif; }
-  #roi-print .rp-chart .hover-line, #roi-print .rp-chart .hover-dot, #roi-print .rp-chart .hit { display:none; }
-  #roi-print .rp-chart p { margin:4px 0 0; font-size:9.5pt; }
-  #roi-print .rp-note { font-size:8.5pt; margin:12px 0 4px; }
-  #roi-print .rp-contact { font-weight:600; color:#005186; margin:0; }
 }
 
 /* v1.4.3: Einsatzort in zwei Feldern, Ziele im Formular, Ersparnis-Diagramm */
@@ -590,15 +561,6 @@ a.rl-contact-card:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgb
 #roi-calc #chart-svg .end-dot.neg { fill:#ffb3a7; }
 #roi-calc #chart-svg .end-label { fill:#fff; font:600 14px var(--head); }
 #roi-calc #chart-svg .hover-dot { fill:var(--teal-soft); }
-@media print {
-  #roi-print .rp-chart .zero { stroke:#8a94a6; }
-  #roi-print .rp-chart .a-pos { fill:rgba(0,81,134,.10); }
-  #roi-print .rp-chart .a-neg { fill:rgba(192,57,43,.10); }
-  #roi-print .rp-chart .l-save { fill:none; stroke:#005186; stroke-width:3; }
-  #roi-print .rp-chart .l-save.neg { stroke:#c0392b; }
-  #roi-print .rp-chart .end-dot { fill:#005186; }
-  #roi-print .rp-chart .end-label { fill:#005186; font:600 13px sans-serif; }
-}
 
 /* ===== Startseite v1.5.0 (templates/home.php) ===== */
 .rh-ico { width:48px; height:48px; border-radius:14px; display:grid; place-items:center; flex:none;
@@ -687,4 +649,61 @@ a.rl-contact-card:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgb
   .rh-roi { padding-bottom:52px; }
   .rh-roi .rl-btn { width:100%; }
   .rh-hero .rl-hero-card.rh-facts { display:block; }
+}
+
+/* ===== PDF-Auswertung v1.5.1 im Reese-Design ===== */
+@media print {
+  @page { size:A4; margin:10mm 11mm; }
+  html.roi-printing .roi-print { -webkit-print-color-adjust:exact; print-color-adjust:exact; font:400 9.6pt/1.42 "Nunito Sans", system-ui, sans-serif; color:#3f4a5a; }
+  #roi-print * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  #roi-print h1, #roi-print h2 { font-family:"Roboto", sans-serif; margin:0; }
+  #roi-print .rp-top { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:16px 20px; border-radius:12px;
+    background:#00243f; border-bottom:3px solid #5ebec8; color:#fff; }
+  #roi-print .rp-top img { height:34px; width:auto; display:block; }
+  #roi-print .rp-title { text-align:right; }
+  #roi-print .rp-top h1 { font-size:17pt; font-weight:700; color:#fff; letter-spacing:.2px; }
+  #roi-print .rp-top p { margin:2px 0 0; font-size:8.6pt; color:rgba(255,255,255,.75); }
+  #roi-print .rp-hero { display:grid; grid-template-columns:1.35fr 1fr 1fr 1.35fr; gap:8px; margin:10px 0; }
+  #roi-print .rp-hero > div { border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; justify-content:center; min-width:0; }
+  #roi-print .rp-hero span { font:600 7.6pt/1.2 "Roboto", sans-serif; letter-spacing:1px; text-transform:uppercase; }
+  #roi-print .rp-hero b { font:700 13pt/1.2 "Roboto", sans-serif; margin-top:3px; }
+  #roi-print .rp-hero small { font-size:8pt; margin-top:1px; }
+  #roi-print .rp-save { background:linear-gradient(135deg, #003d66, #005186 60%, #0a6aa0); color:#fff; }
+  #roi-print .rp-save span { color:#6dc4cd; }
+  #roi-print .rp-save b { font-size:21pt; color:#fff; }
+  #roi-print .rp-save small { color:rgba(255,255,255,.8); }
+  #roi-print .rp-kpi { background:#eef7f8; border:1px solid #d3e6ea; }
+  #roi-print .rp-kpi span { color:#0a7f8a; }
+  #roi-print .rp-kpi b { color:#005186; }
+  #roi-print .rp-kpi:last-child b { font-size:10.5pt; }
+  #roi-print .rp-kpi small { color:#6b7280; }
+  #roi-print .rp-cols { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #roi-print .rp-card { border:1px solid #dde0e7; border-radius:10px; padding:9px 12px 6px; break-inside:avoid; position:relative; overflow:hidden; }
+  #roi-print .rp-card::before { content:""; position:absolute; inset:0 0 auto; height:3px; background:linear-gradient(90deg, #005186, #5ebec8); }
+  #roi-print .rp-card h2 { display:flex; align-items:center; gap:7px; font-size:11pt; font-weight:600; color:#005186; margin:2px 0 4px; }
+  #roi-print .rp-card h2 i { font-style:normal; width:17px; height:17px; border-radius:50%; background:#5ebec8; color:#0b2238; font:700 8.5pt/17px "Roboto", sans-serif; text-align:center; }
+  #roi-print table { width:100%; border-collapse:collapse; font-size:8.8pt; }
+  #roi-print td { padding:3.2px 0; border-bottom:1px solid #edf0f4; vertical-align:top; }
+  #roi-print tr:last-child td { border-bottom:0; }
+  #roi-print td + td { text-align:right; padding-left:8px; font-weight:600; color:#0b2238; }
+  #roi-print tr.sum td { border-top:1.5px solid #005186; color:#005186; font-weight:700; }
+  #roi-print tr.hl td { background:#eef7f8; color:#005186; font-weight:700; padding-left:6px; padding-right:6px; }
+  #roi-print .rp-chart { margin-top:8px; }
+  #roi-print .rp-chart svg { width:100%; height:auto; max-height:78mm; display:block; }
+  #roi-print .rp-chart .grid { stroke:#e2e6ec; }
+  #roi-print .rp-chart .axis { fill:#6b7280; font:11px sans-serif; }
+  #roi-print .rp-chart .zero { stroke:#8a94a6; }
+  #roi-print .rp-chart .a-pos { fill:rgba(94,190,200,.28); }
+  #roi-print .rp-chart .a-neg { fill:rgba(192,57,43,.12); }
+  #roi-print .rp-chart .l-save { fill:none; stroke:#005186; stroke-width:3; stroke-linejoin:round; }
+  #roi-print .rp-chart .l-save.neg { stroke:#c0392b; }
+  #roi-print .rp-chart .end-dot { fill:#5ebec8; stroke:#005186; stroke-width:2; }
+  #roi-print .rp-chart .end-label { fill:#005186; font:700 13px sans-serif; }
+  #roi-print .rp-chart .hover-line, #roi-print .rp-chart .hover-dot, #roi-print .rp-chart .hit { display:none; }
+  #roi-print .rp-chart p { margin:3px 0 2px; font-size:8.8pt; }
+  #roi-print .rp-note { font-size:7.6pt; color:#6b7280; margin:7px 2px; }
+  #roi-print .rp-foot { display:flex; justify-content:space-between; gap:20px; padding:11px 18px; border-radius:10px; background:#00243f; color:rgba(255,255,255,.8); font-size:8.6pt; line-height:1.45; }
+  #roi-print .rp-foot span { display:block; font:600 7.4pt/1.3 "Roboto", sans-serif; letter-spacing:1px; text-transform:uppercase; color:#6dc4cd; }
+  #roi-print .rp-foot b { display:block; color:#fff; font:600 10.5pt/1.3 "Roboto", sans-serif; }
+  #roi-print .rp-foot div:last-child { text-align:right; }
 }
