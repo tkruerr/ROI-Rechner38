@@ -574,3 +574,28 @@ a.rl-contact-card:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgb
   #roi-print .rp-note { font-size:8.5pt; margin:12px 0 4px; }
   #roi-print .rp-contact { font-weight:600; color:#005186; margin:0; }
 }
+
+/* v1.4.3: Einsatzort in zwei Feldern, Ziele im Formular, Ersparnis-Diagramm */
+#roi-calc .row.two > select { flex:1 1 0; min-width:0; }
+#roi-calc .lead-grid select { display:block; width:100%; margin-top:6px; height:44px; border-radius:8px; font-weight:400; }
+#roi-calc .lead .goals { border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:4px 20px; }
+#roi-calc .lead .goals legend { font-weight:600; color:#3f4a5a; font-size:.9rem; padding:0; margin-bottom:2px; }
+#roi-calc .lead .goals .check { margin:6px 0 0; }
+#roi-calc #chart-svg .zero { stroke:rgba(255,255,255,.55); stroke-width:1; }
+#roi-calc #chart-svg .a-pos { fill:rgba(109,196,205,.22); }
+#roi-calc #chart-svg .a-neg { fill:rgba(255,179,167,.22); }
+#roi-calc #chart-svg .l-save { fill:none; stroke:var(--teal-soft); stroke-width:3; stroke-linejoin:round; }
+#roi-calc #chart-svg .l-save.neg { stroke:#ffb3a7; }
+#roi-calc #chart-svg .end-dot { fill:var(--teal-soft); stroke:var(--navy); stroke-width:2; }
+#roi-calc #chart-svg .end-dot.neg { fill:#ffb3a7; }
+#roi-calc #chart-svg .end-label { fill:#fff; font:600 14px var(--head); }
+#roi-calc #chart-svg .hover-dot { fill:var(--teal-soft); }
+@media print {
+  #roi-print .rp-chart .zero { stroke:#8a94a6; }
+  #roi-print .rp-chart .a-pos { fill:rgba(0,81,134,.10); }
+  #roi-print .rp-chart .a-neg { fill:rgba(192,57,43,.10); }
+  #roi-print .rp-chart .l-save { fill:none; stroke:#005186; stroke-width:3; }
+  #roi-print .rp-chart .l-save.neg { stroke:#c0392b; }
+  #roi-print .rp-chart .end-dot { fill:#005186; }
+  #roi-print .rp-chart .end-label { fill:#005186; font:600 13px sans-serif; }
+}

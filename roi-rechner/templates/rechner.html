@@ -16,6 +16,17 @@
         <select id="floor"></select>
       </div>
       <div class="field">
+        <label for="task">Gewünschte Reinigungsart</label>
+        <select id="task"></select>
+      </div>
+      <div class="field">
+        <label for="env">Einsatzort</label>
+        <div class="row two">
+          <select id="env" aria-label="Innen oder außen"></select>
+          <select id="levels" aria-label="Ebenen"></select>
+        </div>
+      </div>
+      <div class="field">
         <label for="days">Reinigungstage pro Woche</label>
         <div class="row">
           <div class="stepper"><button type="button" data-step="-1" aria-label="Weniger Tage">−</button><input type="number" id="days" min="1" max="7" step="1"><button type="button" data-step="1" aria-label="Mehr Tage">+</button></div>
@@ -122,8 +133,7 @@
     </div>
 
     <figure class="chart">
-      <figcaption class="chart-title">Kostenverlauf: heute und mit Roboter</figcaption>
-      <div class="chart-legend" aria-hidden="true"><span class="lg-today">Heute</span><span class="lg-robot">Mit Roboter</span></div>
+      <figcaption class="chart-title">So viel haben Sie schon gespart</figcaption>
       <div class="chart-box">
         <svg id="chart-svg" role="img" aria-labelledby="chart-caption" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="chart-tip" id="chart-tip" hidden></div>
@@ -159,11 +169,21 @@
           <label>Ansprechpartner *<input type="text" id="lf-name" required maxlength="120" autocomplete="name"></label>
           <label>E-Mail *<input type="email" id="lf-email" required maxlength="160" autocomplete="email"></label>
           <label>Telefon<input type="tel" id="lf-phone" maxlength="40" autocomplete="tel"></label>
+          <label>Geplanter Start<select id="lf-start"><option value="">Bitte wählen</option><option>So bald wie möglich</option><option>In 1–3 Monaten</option><option>In 3–6 Monaten</option><option>In 6–12 Monaten</option><option>Später / erst informieren</option></select></label>
+          <label>Anzahl Standorte<select id="lf-sites"><option value="">Bitte wählen</option><option>1</option><option>2–5</option><option>6–20</option><option>Mehr als 20</option></select></label>
+          <fieldset class="wide goals"><legend>Ihre Ziele</legend>
+            <label class="check"><input type="checkbox" name="lf-goal" value="Personal entlasten"> Personal entlasten</label>
+            <label class="check"><input type="checkbox" name="lf-goal" value="Fachkräftemangel ausgleichen"> Fachkräftemangel ausgleichen</label>
+            <label class="check"><input type="checkbox" name="lf-goal" value="Kosten senken"> Kosten senken</label>
+            <label class="check"><input type="checkbox" name="lf-goal" value="Reinigungsqualität steigern"> Reinigungsqualität steigern</label>
+            <label class="check"><input type="checkbox" name="lf-goal" value="Vorführung / Test gewünscht"> Vorführung / Test gewünscht</label>
+          </fieldset>
+          <label class="wide">Wie sind Sie auf uns aufmerksam geworden?<select id="lf-source"><option value="">Bitte wählen (optional)</option><option>Google-Suche</option><option>Google-Anzeige</option><option>LinkedIn</option><option>Andere soziale Medien</option><option>YouTube</option><option>Empfehlung</option><option>Messe</option><option>Bestehender Kontakt zu Reese</option><option>Sonstiges</option></select></label>
           <label class="wide">Nachricht<textarea id="lf-message" rows="3" maxlength="2000" placeholder="z. B. Standort, gewünschter Vorführtermin, Fragen"></textarea></label>
           <label class="hp" aria-hidden="true">Website<input type="text" id="lf-website" tabindex="-1" autocomplete="off"></label>
         </div>
-        <label class="check"><input type="checkbox" id="lf-copy"> Auswertung zusätzlich an meine E-Mail-Adresse senden</label>
-        <label class="check"><input type="checkbox" id="lf-consent" required> Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert und verwendet werden. Details in der <a href="{{privacy}}" target="_blank" rel="noopener">Datenschutzerklärung</a>. *</label>
+        <label class="check"><input type="checkbox" id="lf-copy"> <span>Auswertung zusätzlich an meine E-Mail-Adresse senden</span></label>
+        <label class="check"><input type="checkbox" id="lf-consent" required> <span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert und verwendet werden. Details in der <a href="{{privacy}}" target="_blank" rel="noopener">Datenschutzerklärung</a>. *</span></label>
         <button type="submit" class="btn primary">Anfrage senden</button>
       </form>
       <p class="lead-status" id="lead-status" aria-live="polite"></p>

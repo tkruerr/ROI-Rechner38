@@ -71,19 +71,29 @@
   // manuelle Reinigungsleistung in m²/h und typische Bodenart.
   var PRESETS = [
     { name: "Eigene Werte" },
-    { name: "Büro / Verwaltung", area: 1500, days: 5, perday: 1, perf: 250, floor: "teppich" },
-    { name: "Supermarkt / Einzelhandel", area: 2500, days: 6, perday: 1, perf: 500, floor: "hart" },
-    { name: "Lager / Logistik", area: 8000, days: 5, perday: 1, perf: 1000, floor: "industrie" },
-    { name: "Produktion / Industrie", area: 5000, days: 5, perday: 1, perf: 800, floor: "industrie" },
-    { name: "Hotel / Gastronomie", area: 1200, days: 7, perday: 1, perf: 250, floor: "teppich" },
-    { name: "Klinik / Pflege", area: 3000, days: 7, perday: 2, perf: 250, floor: "hart" },
-    { name: "Schule / Bildung", area: 3000, days: 5, perday: 1, perf: 300, floor: "hart" },
-    { name: "Flughafen / Bahnhof / Einkaufszentrum", area: 10000, days: 7, perday: 2, perf: 800, floor: "hart" }
+    { name: "Büro / Verwaltung", area: 1500, days: 5, perday: 1, perf: 250, floor: "teppich" , task: "saugen" },
+    { name: "Supermarkt / Einzelhandel", area: 2500, days: 6, perday: 1, perf: 500, floor: "hart" , task: "nass" },
+    { name: "Lager / Logistik", area: 8000, days: 5, perday: 1, perf: 1000, floor: "industrie" , task: "kehren" },
+    { name: "Produktion / Industrie", area: 5000, days: 5, perday: 1, perf: 800, floor: "industrie" , task: "kehren" },
+    { name: "Hotel / Gastronomie", area: 1200, days: 7, perday: 1, perf: 250, floor: "teppich" , task: "saugen" },
+    { name: "Klinik / Pflege", area: 3000, days: 7, perday: 2, perf: 250, floor: "hart" , task: "nass" },
+    { name: "Schule / Bildung", area: 3000, days: 5, perday: 1, perf: 300, floor: "hart" , task: "nass" },
+    { name: "Flughafen / Bahnhof / Einkaufszentrum", area: 10000, days: 7, perday: 2, perf: 800, floor: "hart" , task: "nass" }
   ];
   var FLOORS = { hart: "Hartboden", teppich: "Teppich / gemischt", industrie: "Industrieboden" };
+  // Reinigungsarten je Robotergruppe (aus den Herstellerangaben). Gruppen ohne Eintrag gelten als „passt zu allem“.
+  var TASKS = { egal: "Kombination / noch offen", nass: "Nassreinigung (Scheuern)", kehren: "Kehren", saugen: "Saugen / Teppich", wischen: "Staubwischen" };
+  var GROUP_TASKS = { cc1: ["nass", "kehren", "saugen", "wischen"], mt1: ["kehren", "saugen"], bg1: ["nass"],
+    phantas: ["nass", "kehren", "saugen", "wischen"], vc40: ["saugen"], beetle: ["wischen"], mira: ["nass", "kehren", "wischen"],
+    s50: ["nass"], et1: ["nass"], marvel: ["nass", "kehren", "wischen"], s75: ["nass"] };
+  var OUTDOOR = ["mt1"]; // Gruppen, die auch draußen fahren dürfen
+  var ENVS = { innen: "Innen", aussen: "Außen", beides: "Innen und außen" };
+  var LEVELS = { eine: "Eine Ebene", aufzug: "Mehrere Ebenen mit Aufzug", ohne: "Mehrere Ebenen ohne Aufzug" };
+  function robotTasks(r) { return GROUP_TASKS[r.group] || Object.keys(TASKS); }
+  function robotOutdoor(r) { return OUTDOOR.indexOf(r.group) >= 0; }
   var CONTACT = "t.krueger@reese-gmbh.de"; // Empfänger, falls das Anfrageformular nicht erreichbar ist (mailto)
   var DEFAULTS = { area: 1000, days: 5, perday: 1, perf: 400, rate: 23, opex: 300, rest: 100, auto: 70, window: 8,
-                   floor: "hart", count: 1, robot: 0, fin: 2, zins: 5, rv: 10 };
+                   floor: "hart", task: "egal", env: "innen", levels: "eine", count: 1, robot: 0, fin: 2, zins: 5, rv: 10 };
   // ==========================================================================================
 
   var root = document.getElementById("roi-calc");
@@ -116,7 +126,8 @@
     return list.map(function (x, i) { return keep && !keep(x) ? "" : '<option value="' + i + '">' + label(x) + "</option>"; }).join("");
   }
   $("preset").innerHTML = options(PRESETS, function (p) { return p.name; });
-  $("floor").innerHTML = Object.keys(FLOORS).map(function (k) { return '<option value="' + k + '">' + FLOORS[k] + "</option>"; }).join("");
+  function keyed(sel, map) { $(sel).innerHTML = Object.keys(map).map(function (k) { return '<option value="' + k + '">' + map[k] + "</option>"; }).join(""); }
+  keyed("floor", FLOORS); keyed("task", TASKS); keyed("env", ENVS); keyed("levels", LEVELS);
   $("robot").innerHTML = options(ROBOTS, function (r) { return r.name; });
   $("fin").innerHTML = options(FINANCING, function (f) { return f.name; });
   // Nur Stationen anbieten, die zum gewählten Roboter passen
@@ -154,7 +165,7 @@
   });
   ["days", "count"].forEach(function (k) { set(k, DEFAULTS[k]); });
   $("perday").value = DEFAULTS.perday;
-  $("floor").value = DEFAULTS.floor;
+  ["floor", "task", "env", "levels"].forEach(function (k) { $(k).value = DEFAULTS[k]; });
   $("robot").value = DEFAULTS.robot;
   $("fin").value = DEFAULTS.fin;
   fillStations();
@@ -170,18 +181,18 @@
   ["days", "count"].forEach(function (k) {
     $(k).addEventListener("change", function () { $(k).value = Math.round(val(k)); changed(); });
   });
-  ["area", "perf", "days", "perday", "floor"].forEach(function (k) {
+  ["area", "perf", "days", "perday", "floor", "task"].forEach(function (k) {
     // Wer Branchenwerte von Hand ändert, rechnet mit eigenen Werten
     $(k).addEventListener("input", function () { $("preset").value = 0; });
     if ($(k + "-r")) $(k + "-r").addEventListener("input", function () { $("preset").value = 0; });
   });
   $("robot").addEventListener("change", function () { fillStations(); changed(); });
-  ["station", "fin", "count", "perday", "floor"].forEach(function (k) { $(k).addEventListener("input", changed); });
+  ["station", "fin", "count", "perday", "floor", "task", "env", "levels"].forEach(function (k) { $(k).addEventListener("input", changed); });
   $("preset").addEventListener("change", function () {
     var p = PRESETS[$("preset").value];
     if (!p.area) return;
     set("area", p.area); set("days", p.days); set("perf", p.perf);
-    $("perday").value = p.perday; $("floor").value = p.floor;
+    $("perday").value = p.perday; $("floor").value = p.floor; $("task").value = p.task || "egal";
     track("preset");
     changed();
   });
@@ -239,16 +250,21 @@
   function inputs() {
     return { area: val("area"), days: Math.round(val("days")), perday: +$("perday").value || 1, perf: val("perf"),
       rate: val("rate"), opex: val("opex"), rest: val("rest"), auto: val("auto"), window: val("window"),
-      floor: $("floor").value, count: Math.round(val("count")), robot: +$("robot").value, station: +$("station").value,
+      floor: $("floor").value, task: $("task").value, env: $("env").value, levels: $("levels").value, count: Math.round(val("count")), robot: +$("robot").value, station: +$("station").value,
       fin: +$("fin").value, zins: val("zins"), rv: val("rv"), preset: +$("preset").value };
   }
 
   // ---------- Modell-Empfehlung ----------
+  // Passt der Roboter zu Bodenart, Reinigungsart und Einsatzort?
+  function fits(r, o) {
+    return r.floors.indexOf(o.floor) >= 0 && (o.task === "egal" || robotTasks(r).indexOf(o.task) >= 0) &&
+      (o.env === "innen" || robotOutdoor(r));
+  }
   // Je Robotergruppe das günstigste Modell, das zur Bodenart passt; Anzahl so, dass Fläche und Zeitfenster reichen.
   function recommend(o) {
     var best = null, seen = {};
     ROBOTS.forEach(function (r, i) {
-      if (r.floors.indexOf(o.floor) < 0 || !r.ideal) return;
+      if (!fits(r, o) || !r.ideal) return;
       var key = r.group || r.name;
       if (seen[key] && ROBOTS[seen[key]].price <= r.price) return;
       seen[key] = i;
@@ -310,6 +326,14 @@
       warn.push("Die Roboter brauchen etwa " + num.format(x.runtime) + " Std. pro Reinigung, Ihr Zeitfenster hat " + num.format(o.window) + " Std. Mehr Roboter oder ein leistungsstärkeres Modell schaffen das.");
     if (robot.floors.indexOf(o.floor) < 0)
       warn.push("Der " + robot.name + " ist für " + FLOORS[o.floor] + " nur eingeschränkt geeignet.");
+    if (o.task !== "egal" && robotTasks(robot).indexOf(o.task) < 0)
+      warn.push("Der " + robot.name + " beherrscht " + TASKS[o.task] + " nicht.");
+    if (o.env !== "innen" && !robotOutdoor(robot))
+      warn.push("Der " + robot.name + " ist nur für den Innenbereich gedacht.");
+    if (o.levels === "ohne")
+      warn.push("Ohne Aufzug braucht jede Ebene einen eigenen Roboter, oder er muss getragen werden. Planen Sie die Anzahl entsprechend.");
+    else if (o.levels === "aufzug")
+      warn.push("Viele Modelle können Aufzüge selbst nutzen. Ob das bei Ihrem Aufzug geht, prüfen wir gern vor Ort.");
     $("o-warn").hidden = !warn.length;
     $("o-warn").innerHTML = warn.map(function (w) { return "<span>" + esc(w) + "</span>"; }).join("");
 
@@ -320,7 +344,7 @@
     } else {
       $("reco").hidden = false;
       var same = rec.index === o.robot && rec.count === o.count;
-      txt("reco-text", "Für " + m2(o.area) + " " + FLOORS[o.floor] + " passt am wirtschaftlichsten: " +
+      txt("reco-text", "Für " + m2(o.area) + " " + FLOORS[o.floor] + (o.task !== "egal" ? ", " + TASKS[o.task] : "") + (o.env !== "innen" ? ", " + ENVS[o.env] : "") + " passt am wirtschaftlichsten: " +
         rec.count + " × " + ROBOTS[rec.index].name + (same ? " (Ihre aktuelle Auswahl)." : "."));
       $("reco-apply").hidden = same;
       $("reco-apply").onclick = function () {
@@ -336,80 +360,90 @@
     return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
 
-  // ---------- Diagramm: kumulierte Kosten heute vs. mit Roboter ----------
+  // ---------- Diagramm: angesammelte Ersparnis ("So viel haben Sie schon gespart") ----------
   // Breite folgt dem Platz (1 SVG-Einheit = 1 Pixel), damit die Schrift auf dem Handy lesbar bleibt
-  var W = 640, H = 260, P = { l: 64, r: 112, t: 16, b: 34 };
+  var W = 640, H = 260, P = { l: 64, r: 24, t: 28, b: 34 };
   function kEur(v) { return Math.abs(v) >= 1000 ? num.format(Math.round(v / 1000)) + " T€" : eur.format(v); }
-  function niceMax(v) {
-    var p = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1)))), s = [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10];
-    for (var i = 0; i < s.length; i++) if (s[i] * p >= v) return s[i] * p;
-    return 10 * p;
-  }
   function drawChart(x) {
     var svg = $("chart-svg");
     if (!svg) return;
-    var s = x.series, n = x.fin.months;
+    var n = x.fin.months;
+    var s = x.series.map(function (d) { return { m: d.m, v: d.today - d.robot }; }); // angesammelte Ersparnis
     W = Math.max(300, Math.min(860, Math.round(svg.parentNode.clientWidth || 640)));
     H = W < 480 ? 220 : 260;
-    P = W < 480 ? { l: 52, r: 88, t: 16, b: 30 } : { l: 64, r: 112, t: 16, b: 34 };
-    var top = niceMax(Math.max(s[n].today, s[n].robot, 1));
+    P = W < 480 ? { l: 52, r: 16, t: 28, b: 30 } : { l: 64, r: 24, t: 28, b: 34 };
+    var vals = s.map(function (d) { return d.v; });
+    var hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals);
+    // Gitterabstand rund (1, 2, 2,5 oder 5 × 10^k), Achse von unten bis oben in ganzen Schritten
+    var span = Math.max(hi, 0) - Math.min(lo, 0) || 1000;
+    var raw = span / 4, pw = Math.pow(10, Math.floor(Math.log10(raw))), step = pw * 10;
+    [1, 2, 2.5, 5, 10].some(function (f) { if (f * pw >= raw) { step = f * pw; return true; } return false; });
+    var top = Math.ceil(Math.max(hi, 0) / step) * step, bottom = Math.floor(Math.min(lo, 0) / step) * step;
+    if (top === bottom) top = step;
     var px = function (m) { return P.l + (W - P.l - P.r) * m / n; };
-    var py = function (v) { return P.t + (H - P.t - P.b) * (1 - v / top); };
-    var line = function (k) { return s.map(function (d, i) { return (i ? "L" : "M") + px(d.m).toFixed(1) + " " + py(d[k]).toFixed(1); }).join(""); };
-    var g = "";
-    for (var i = 0; i <= 4; i++) {
-      var v = top * i / 4;
+    var py = function (v) { return P.t + (H - P.t - P.b) * (top - v) / (top - bottom); };
+    var path = s.map(function (d, i) { return (i ? "L" : "M") + px(d.m).toFixed(1) + " " + py(d.v).toFixed(1); }).join("");
+    var g = "", i, v, m;
+    // Gitter: 4 Abschnitte über den ganzen Wertebereich
+    for (v = bottom; v <= top + step / 2; v += step) {
       g += '<line class="grid" x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + py(v) + '" y2="' + py(v) + '"/>' +
            '<text class="axis" x="' + (P.l - 8) + '" y="' + (py(v) + 4) + '" text-anchor="end">' + kEur(v) + "</text>";
     }
-    for (var m = 0; m <= n; m += (W < 480 && n > 36 ? 24 : 12)) {
+    for (m = 0; m <= n; m += (W < 480 && n > 36 ? 24 : 12)) {
       g += '<text class="axis" x="' + px(m) + '" y="' + (H - P.b + 20) + '" text-anchor="middle">' + (m ? m / 12 + " J." : "Start") + "</text>";
     }
-    // Break-even: erster Monat, ab dem der Roboter insgesamt günstiger ist
+    // Fläche zwischen Linie und Null: grün im Plus, rot im Minus (Kauf: erst die Anschaffung, dann Ersparnis)
+    var area = path + "L" + px(n).toFixed(1) + " " + py(0).toFixed(1) + "L" + px(0).toFixed(1) + " " + py(0).toFixed(1) + "Z";
+    g += '<clipPath id="roi-clip-pos"><rect x="0" y="0" width="' + W + '" height="' + py(0) + '"/></clipPath>' +
+         '<clipPath id="roi-clip-neg"><rect x="0" y="' + py(0) + '" width="' + W + '" height="' + (H - py(0)) + '"/></clipPath>' +
+         '<path class="a-pos" clip-path="url(#roi-clip-pos)" d="' + area + '"/>' +
+         '<path class="a-neg" clip-path="url(#roi-clip-neg)" d="' + area + '"/>' +
+         '<line class="zero" x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + py(0) + '" y2="' + py(0) + '"/>';
+    // Break-even: erster Monat im Plus
     var be = null;
-    for (m = 1; m <= n; m++) if (s[m].robot <= s[m].today) { be = m; break; }
-    if (be) {
+    for (m = 1; m <= n; m++) if (s[m].v >= 0) { be = m; break; }
+    if (be && be > 1) {
       g += '<line class="be" x1="' + px(be) + '" x2="' + px(be) + '" y1="' + P.t + '" y2="' + (H - P.b) + '"/>' +
-           '<text class="be-label" x="' + (px(be) + 6) + '" y="' + (P.t + 12) + '">' + (be === 1 ? "ab Monat 1 im Plus" : "Break-even Monat " + be) + "</text>";
+           '<text class="be-label" x="' + (px(be) + 6) + '" y="' + (P.t - 10) + '">ab Monat ' + be + " im Plus</text>";
     }
-    var yT = py(s[n].today), yR = py(s[n].robot);
-    if (Math.abs(yT - yR) < 16) { var mid = (yT + yR) / 2, d = yT < yR ? -8 : 8; yT = mid + d; yR = mid - d; }
-    g += '<path class="l-today" d="' + line("today") + '"/>' +
-         '<path class="l-robot" d="' + line("robot") + '"/>' +
-         '<text class="end-label" x="' + (W - P.r + 8) + '" y="' + (yT + 4) + '">Heute</text>' +
-         '<text class="end-label robot" x="' + (W - P.r + 8) + '" y="' + (yR + 4) + '">Mit Roboter</text>' +
+    var end = s[n].v;
+    g += '<path class="l-save" clip-path="url(#roi-clip-pos)" d="' + path + '"/>' +
+         '<path class="l-save neg" clip-path="url(#roi-clip-neg)" d="' + path + '"/>' +
+         '<circle class="end-dot' + (end < 0 ? " neg" : "") + '" cx="' + px(n) + '" cy="' + py(end) + '" r="4.5"/>' +
+         '<text class="end-label" x="' + (px(n) - 8) + '" y="' + (end >= 0 ? py(end) - 12 : py(end) + 22) + '" text-anchor="end">' + eur.format(end) + "</text>" +
          '<line class="hover-line" id="chart-hl" x1="0" x2="0" y1="' + P.t + '" y2="' + (H - P.b) + '" visibility="hidden"/>' +
-         '<circle class="hover-dot" id="chart-d1" r="4" visibility="hidden"/><circle class="hover-dot robot" id="chart-d2" r="4" visibility="hidden"/>' +
+         '<circle class="hover-dot" id="chart-d1" r="5" visibility="hidden"/>' +
          '<rect class="hit" x="' + P.l + '" y="' + P.t + '" width="' + (W - P.l - P.r) + '" height="' + (H - P.t - P.b) + '"/>';
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.innerHTML = g;
-    txt("chart-caption", "Kumulierte Kosten über " + n + " Monate (" + x.fin.name + "). " +
-      (be ? (be === 1 ? "Mit Roboter sparen Sie ab dem ersten Monat." : "Ab Monat " + be + " ist der Roboter insgesamt günstiger.")
-          : "Innerhalb dieses Zeitraums rechnet sich der Roboter mit diesen Werten nicht."));
+    var cap;
+    if (end <= 0) cap = "Mit diesen Werten spart der Roboter innerhalb von " + n + " Monaten kein Geld.";
+    else if (x.buy) cap = "Nach 5 Jahren haben Sie " + eur.format(end) + " gespart" + (x.residual ? ", dazu kommt der Restwert des Roboters von etwa " + eur.format(x.residual) : "") + "." +
+      (be && be > 1 ? " Der Kaufpreis hat sich nach " + be + " Monaten eingespielt." : "");
+    else cap = "Ab dem ersten Monat sparen Sie, nach " + n + " Monaten Leasing insgesamt " + eur.format(end) + ".";
+    txt("chart-caption", cap);
 
     // Tabellenansicht (jährlich)
     var rows = "";
-    for (m = 12; m <= n; m += 12) rows += "<tr><td>" + m / 12 + ". Jahr</td><td>" + eur.format(s[m].today) + "</td><td>" + eur.format(s[m].robot) + "</td><td>" + eur.format(s[m].today - s[m].robot) + "</td></tr>";
-    $("chart-table").innerHTML = "<thead><tr><th>Ende</th><th>Heute</th><th>Mit Roboter</th><th>Differenz</th></tr></thead><tbody>" + rows + "</tbody>";
+    for (m = 12; m <= n; m += 12) rows += "<tr><td>Nach " + m / 12 + (m === 12 ? " Jahr" : " Jahren") + "</td><td>" + eur.format(s[m].v) + "</td></tr>";
+    $("chart-table").innerHTML = "<thead><tr><th>Zeitpunkt</th><th>Gespart insgesamt</th></tr></thead><tbody>" + rows + "</tbody>";
 
     // Tooltip
     var tip = $("chart-tip"), hit = svg.querySelector(".hit");
     function move(ev) {
       var r = svg.getBoundingClientRect(), xPos = (ev.clientX - r.left) / r.width * W;
       var mm = Math.max(0, Math.min(n, Math.round((xPos - P.l) / (W - P.l - P.r) * n))), d = s[mm];
-      ["chart-hl", "chart-d1", "chart-d2"].forEach(function (id) { $(id).setAttribute("visibility", "visible"); });
+      ["chart-hl", "chart-d1"].forEach(function (id) { $(id).setAttribute("visibility", "visible"); });
       $("chart-hl").setAttribute("x1", px(mm)); $("chart-hl").setAttribute("x2", px(mm));
-      $("chart-d1").setAttribute("cx", px(mm)); $("chart-d1").setAttribute("cy", py(d.today));
-      $("chart-d2").setAttribute("cx", px(mm)); $("chart-d2").setAttribute("cy", py(d.robot));
-      tip.innerHTML = "<b>Monat " + mm + "</b><span>Heute: " + eur.format(d.today) + "</span><span>Mit Roboter: " + eur.format(d.robot) +
-        "</span><span>Differenz: " + eur.format(d.today - d.robot) + "</span>";
+      $("chart-d1").setAttribute("cx", px(mm)); $("chart-d1").setAttribute("cy", py(d.v));
+      tip.innerHTML = "<b>Nach " + mm + (mm === 1 ? " Monat" : " Monaten") + "</b><span>" + (d.v >= 0 ? "Gespart: " : "Noch offen: ") + eur.format(Math.abs(d.v)) + "</span>";
       tip.hidden = false;
       var left = px(mm) / W * r.width;
       tip.style.left = Math.min(r.width - tip.offsetWidth, Math.max(0, left - tip.offsetWidth / 2)) + "px";
     }
     function leave() {
       tip.hidden = true;
-      ["chart-hl", "chart-d1", "chart-d2"].forEach(function (id) { $(id).setAttribute("visibility", "hidden"); });
+      ["chart-hl", "chart-d1"].forEach(function (id) { $(id).setAttribute("visibility", "hidden"); });
     }
     hit.addEventListener("pointermove", move);
     hit.addEventListener("pointerdown", move);
@@ -460,9 +494,12 @@
 
   // ---------- Teilbarer Link ----------
   var KEYS = { a: "area", d: "days", pd: "perday", pf: "perf", r: "rate", o: "opex", re: "rest", au: "auto", w: "window",
-               fl: "floor", c: "count", rb: "robot", st: "station", f: "fin", z: "zins", rv: "rv", b: "preset" };
+               fl: "floor", ta: "task", en: "env", lv: "levels", c: "count", rb: "robot", st: "station", f: "fin", z: "zins", rv: "rv", b: "preset" };
   function shareUrl() {
-    var o = inputs(), q = Object.keys(KEYS).map(function (k) { return k + "=" + encodeURIComponent(o[KEYS[k]]); }).join("&");
+    var o = inputs(), q = Object.keys(KEYS).map(function (k) {
+      var v = KEYS[k] === "robot" ? ROBOTS[o.robot].name : KEYS[k] === "station" ? STATIONS[o.station].name : o[KEYS[k]];
+      return k + "=" + encodeURIComponent(v);
+    }).join("&");
     return location.href.split(/[?#]/)[0] + "?" + q + "#roi-calc";
   }
   function applyUrl() {
@@ -471,11 +508,16 @@
     Object.keys(KEYS).forEach(function (k) {
       if (!p.has(k)) return;
       var id = KEYS[k], v = p.get(k);
-      if (id === "robot" && ROBOTS[+v]) { $("robot").value = +v; fillStations(); }
-      else if (id === "station") fillStations(+v);
+      // Roboter und Station über den Namen (ältere Links: Index)
+      var byName = function (list) { for (var i = 0; i < list.length; i++) if (list[i].name === v) return i; return /^\d+$/.test(v) && list[+v] ? +v : -1; };
+      if (id === "robot" && byName(ROBOTS) >= 0) { $("robot").value = byName(ROBOTS); fillStations(); }
+      else if (id === "station" && byName(STATIONS) >= 0) fillStations(byName(STATIONS));
       else if (id === "fin" && FINANCING[+v]) $("fin").value = +v;
       else if (id === "preset" && PRESETS[+v]) $("preset").value = +v;
       else if (id === "floor" && FLOORS[v]) $("floor").value = v;
+      else if (id === "task" && TASKS[v]) $("task").value = v;
+      else if (id === "env" && ENVS[v]) $("env").value = v;
+      else if (id === "levels" && LEVELS[v]) $("levels").value = v;
       else if (id === "perday" && ["1", "2", "3"].indexOf(v) >= 0) $("perday").value = v;
       else if (SLIDERS.indexOf(id) >= 0 || id === "days" || id === "count") { set(id, v); set(id, val(id)); }
     });
@@ -508,6 +550,7 @@
       '<div class="rp-cols"><table><caption>Ihre Eingaben</caption>' +
       (o.preset ? tr("Branche", esc(PRESETS[o.preset].name)) : "") +
       tr("Fläche", m2(o.area) + " " + FLOORS[o.floor]) +
+      tr("Reinigungsart", TASKS[o.task]) + tr("Einsatzort", ENVS[o.env] + ", " + LEVELS[o.levels]) +
       tr("Reinigungen", o.days + " Tage/Woche × " + o.perday + " pro Tag = " + num.format(x.freq) + " / Monat") +
       tr("Manuelle Leistung", num.format(o.perf) + " m²/h") + tr("Stundensatz", eur.format(o.rate) + " /h") +
       tr("Maschinen-/Betriebskosten heute", eur.format(o.opex) + " / Monat") +
@@ -522,7 +565,7 @@
       tr("Weitere laufende Kosten", eur.format(x.rest)) + '<tr class="sum"><td>Neue Kosten</td><td>' + eur.format(x.newCost) + "</td></tr>" +
       tr($("l-term").textContent, eur.format(x.termSave)) + tr("Roboter-Laufzeit", num.format(x.runtime) + " Std. pro Reinigung") +
       "</table></div>" +
-      '<div class="rp-chart"><h2>Kumulierte Kosten</h2>' + chart + "<p>" + esc($("chart-caption").textContent) + "</p></div>" +
+      '<div class="rp-chart"><h2>So viel haben Sie schon gespart</h2>' + chart + "<p>" + esc($("chart-caption").textContent) + "</p></div>" +
       '<p class="rp-note">Unverbindliche Beispielkalkulation; tatsächliche Einsparungen hängen von Fläche, Einsatzzeiten, Reinigungsprozess und Standort ab. ' +
       "Leasing laut Mercator-Leasing (Stand 10.12.2026), vorbehaltlich Bonitätsprüfung.</p>" +
       '<p class="rp-contact">Ihr Ansprechpartner: Tim Krüger · ' + esc(CFG.contact || CONTACT) + " · www.roboter38.de</p>";
@@ -545,6 +588,7 @@
     return [
       ["Branche", o.preset ? PRESETS[o.preset].name : "eigene Werte"],
       ["Fläche", m2(o.area) + ", " + FLOORS[o.floor]],
+      ["Reinigungsart / Einsatzort", TASKS[o.task] + " / " + ENVS[o.env] + ", " + LEVELS[o.levels]],
       ["Reinigungen", o.days + " Tage/Woche × " + o.perday + " pro Tag (" + num.format(x.freq) + " pro Monat)"],
       ["Manuelle Leistung / Stundensatz", num.format(o.perf) + " m²/h / " + eur.format(o.rate) + " pro Std."],
       ["Anteil Roboter / Zeitfenster", num.format(o.auto) + " % / " + num.format(o.window) + " Std."],
@@ -558,6 +602,12 @@
       [$("l-payback").textContent, $("o-payback").textContent],
       ["Freie Personalstunden", num.format(x.freeHours) + " Std. / Monat"]
     ];
+  }
+  // Projektangaben aus dem Formular (nach Vorbild einer Bedarfsermittlung)
+  function projectLines() {
+    var goals = [].map.call(form.querySelectorAll('input[name="lf-goal"]:checked'), function (c) { return c.value; });
+    return [["Geplanter Start", $("lf-start").value || "–"], ["Standorte", $("lf-sites").value || "–"],
+      ["Ziele", goals.join(", ") || "–"], ["Aufmerksam geworden über", $("lf-source").value || "–"]];
   }
   function mailtoHref(x, extra) {
     return "mailto:" + CONTACT + "?subject=" + encodeURIComponent("Anfrage Reinigungsroboter: " + x.robot.name) +
@@ -579,7 +629,7 @@
     if (!form.reportValidity()) return;
     var data = { company: $("lf-company").value, name: $("lf-name").value, email: $("lf-email").value, phone: $("lf-phone").value,
       message: $("lf-message").value, copy: $("lf-copy").checked, consent: $("lf-consent").checked, website: $("lf-website").value,
-      elapsed: Date.now() - openedAt, summary: summaryLines(last), link: shareUrl() };
+      elapsed: Date.now() - openedAt, summary: summaryLines(last).concat(projectLines()), link: shareUrl() };
     if (!CFG.rest) { location.href = mailtoHref(last, "Firma: " + data.company + "\nAnsprechpartner: " + data.name + "\nTelefon: " + data.phone + "\n"); return; }
     btn.disabled = true; status.className = "lead-status"; status.textContent = "Wird gesendet …";
     fetch(CFG.rest + "lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
@@ -625,7 +675,7 @@
   var t = compute({ area: 1000, days: 5, perday: 1, perf: 400, rate: 23, opex: 300, rest: 0, auto: 100, window: 8, floor: "hart",
                     count: 1, robot: 0, station: 0, fin: 2, zins: 5, rv: 10 });
   console.assert(Math.abs(t.current - (1000 * 5 * 52 / 12 / 400 * 23 + 300)) < 0.01, "ROI-Formel stimmt nicht");
-  console.assert(Math.abs(t.finRobot - 19000 * 0.0239) < 0.01, "Leasingrate stimmt nicht");
+  console.assert(Math.abs(t.finRobot - ROBOTS[0].price * leaseRate(FINANCING[2], ROBOTS[0].price) / 100) < 0.01, "Leasingrate stimmt nicht");
   // Staffel: 19.000 € über 48 Monate → Spalte ab 12.501 € → 2,39 %; 25.001 € → 2,38 %
   console.assert(leaseRate(FINANCING[2], 19000) === 2.39 && leaseRate(FINANCING[2], 25001) === 2.38 && leaseRate(FINANCING[2], 100) === 2.63, "Leasing-Staffel stimmt nicht");
   // Kauf ohne Zins und Restwert = Kaufpreis / 60

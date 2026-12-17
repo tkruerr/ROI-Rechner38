@@ -127,7 +127,7 @@ function roi_rechner_handle_lead( WP_REST_Request $req ) {
 
 	$lines = array();
 	if ( isset( $p['summary'] ) && is_array( $p['summary'] ) ) {
-		foreach ( array_slice( $p['summary'], 0, 20 ) as $row ) {
+		foreach ( array_slice( $p['summary'], 0, 30 ) as $row ) {
 			if ( is_array( $row ) && 2 === count( $row ) ) {
 				$lines[] = mb_substr( sanitize_text_field( $row[0] ), 0, 80 ) . ': ' . mb_substr( sanitize_text_field( $row[1] ), 0, 160 );
 			}
