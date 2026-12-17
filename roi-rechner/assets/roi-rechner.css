@@ -707,3 +707,30 @@ a.rl-contact-card:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgb
   #roi-print .rp-foot b { display:block; color:#fff; font:600 10.5pt/1.3 "Roboto", sans-serif; }
   #roi-print .rp-foot div:last-child { text-align:right; }
 }
+
+/* 1.5.4: Bandbreite, Nutzen- und Service-Block */
+#roi-calc .band { margin-top:24px; }
+#roi-calc .band-row { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+#roi-calc .band-cell { border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:4px; }
+#roi-calc .band-cell.mid { border-color:var(--teal-soft); background:rgba(94,190,200,.12); }
+#roi-calc .band-cell span { font-size:.85rem; color:rgba(255,255,255,.8); }
+#roi-calc .band-cell b { font:300 1.6rem/1.1 var(--head); color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#roi-calc .band-cell.mid b { color:var(--teal-soft); }
+#roi-calc .band-cell b.neg { color:#ffb3a7; }
+#roi-calc .band-cell small { font-size:.8rem; color:rgba(255,255,255,.7); }
+#roi-calc .extras { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; margin-top:28px; }
+#roi-calc .extra-card { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:20px 22px; display:flex; flex-direction:column; }
+#roi-calc .ticks { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:10px; font-size:.95rem; line-height:1.5; }
+#roi-calc .ticks li { position:relative; padding-left:26px; }
+#roi-calc .ticks li::before { content:""; position:absolute; left:2px; top:.35em; width:12px; height:7px; border-left:2px solid var(--teal-soft); border-bottom:2px solid var(--teal-soft); transform:rotate(-45deg); }
+#roi-calc .ticks b { color:#fff; font-weight:600; }
+#roi-calc .ticks a { color:#fff; }
+#roi-calc .extra-card .btn { margin-top:auto; align-self:flex-start; }
+#roi-calc .extra-card .ticks + .btn { margin-top:18px; }
+@media (max-width:760px) {
+  #roi-calc .band-row { grid-template-columns:minmax(0,1fr); }
+  #roi-calc .band-cell { flex-direction:row; flex-wrap:wrap; align-items:baseline; justify-content:space-between; }
+  #roi-calc .band-cell small { flex-basis:100%; }
+  #roi-calc .extras { grid-template-columns:minmax(0,1fr); }
+}
+@media print { #roi-calc .band, #roi-calc .extras { display:none; } }

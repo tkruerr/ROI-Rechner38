@@ -43,6 +43,10 @@
         <div class="row"><input type="range" id="rate-r" min="10" max="60" step="0.5" aria-label="Stundensatz (Regler)"><input type="number" id="rate" min="0" max="200" step="0.5"><span class="unit">€/h</span></div>
       </div>
       <div class="field">
+        <label for="lohn">Erwartete Lohnsteigerung pro Jahr <span class="hint">z. B. Tariferhöhungen; die Leasingrate bleibt gleich</span></label>
+        <div class="row"><input type="range" id="lohn-r" min="0" max="10" step="0.5" aria-label="Lohnsteigerung (Regler)"><input type="number" id="lohn" min="0" max="15" step="0.5"><span class="unit">%</span></div>
+      </div>
+      <div class="field">
         <label for="opex">Aktuelle Maschinen-/Betriebskosten pro Monat <span class="hint">Maschinen, Reinigungsmittel, Verschleiß, externe Dienstleister</span></label>
         <div class="row"><input type="range" id="opex-r" min="0" max="5000" step="10" aria-label="Betriebskosten (Regler)"><input type="number" id="opex" min="0" max="100000" step="10"><span class="unit">€</span></div>
       </div>
@@ -123,12 +127,22 @@
         <div class="save-label">Ersparnis pro Monat</div>
         <div class="big" id="o-save"></div>
         <div class="stat"><span>Ersparnis pro Jahr</span><b id="o-year"></b></div>
+        <div class="stat" id="s-end"><span id="l-end">Ersparnis / Monat im letzten Jahr</span><b id="o-end"></b></div>
         <div class="stat"><span id="l-term">Ersparnis über die Laufzeit</span><b id="o-term"></b></div>
         <div class="stat"><span>Relative Ersparnis</span><b id="o-pct"></b></div>
         <div class="stat"><span id="l-payback">Amortisation</span><b id="o-payback"></b></div>
         <div class="stat"><span>Roboter-Laufzeit pro Reinigung</span><b id="o-runtime"></b></div>
         <div class="stat"><span>Empfohlene Fläche (Richtwert)</span><b id="o-cap"></b></div>
         <div class="warn" id="o-warn" hidden></div>
+      </div>
+    </div>
+
+    <div class="band" role="group" aria-labelledby="band-title">
+      <div class="costs-title" id="band-title">Bandbreite der Ersparnis pro Monat</div>
+      <div class="band-row">
+        <div class="band-cell"><span>Vorsichtig</span><b id="b-low"></b><small id="b-low-a"></small></div>
+        <div class="band-cell mid"><span>Realistisch (Ihre Eingabe)</span><b id="b-mid"></b><small id="b-mid-a"></small></div>
+        <div class="band-cell"><span>Optimistisch</span><b id="b-high"></b><small id="b-high-a"></small></div>
       </div>
     </div>
 
@@ -142,15 +156,40 @@
       <details class="chart-data"><summary>Werte als Tabelle</summary><table id="chart-table"></table></details>
     </figure>
 
+    <div class="extras">
+      <div class="extra-card">
+        <div class="costs-title">Was Sie zusätzlich gewinnen</div>
+        <ul class="ticks">
+          <li><b>Reinigungsnachweis:</b> Der Roboter protokolliert gereinigte Flächen und Zeiten, hilfreich für Audits und Hygienedokumentation.</li>
+          <li><b>Gleichbleibende Qualität:</b> Jede Fahrt deckt dieselbe Fläche ab, auch an Tagen mit Personalausfall.</li>
+          <li><b>Nachts und am Wochenende:</b> Einsatz ohne Zuschläge, Überstunden oder Urlaubsplanung.</li>
+          <li><b>Mehr Zeit für Ihr Team:</b> rund <span id="o-free-ben"></span> Std. pro Monat für Sanitärbereiche, Details und Sonderaufgaben.</li>
+          <li><b>Weniger Rutschgefahr:</b> Scheuersaug-Roboter nehmen das Schmutzwasser direkt wieder auf.</li>
+        </ul>
+      </div>
+      <div class="extra-card">
+        <div class="costs-title">Service von REESE</div>
+        <ul class="ticks">
+          <li>Persönliche Beratung und Prüfung Ihrer Flächen vor Ort</li>
+          <li>Vorführung im eigenen Objekt, bevor Sie sich entscheiden</li>
+          <li>Inbetriebnahme und Einweisung Ihres Teams</li>
+          <li>Wartungsvertrag zum festen Monatspreis</li>
+          <li>Ein fester Ansprechpartner: Tim Krüger, <a href="tel:+49531289289">+49 531 289289</a></li>
+        </ul>
+        <a class="btn primary js-demo" href="#lead">Vorführtermin buchen</a>
+      </div>
+    </div>
+
     <div class="compare" id="compare" hidden>
       <div class="costs-title">Szenarien im Vergleich</div>
       <div class="compare-scroll"><table id="compare-table"></table></div>
     </div>
 
-    <p class="note">Neue Kosten = Finanzierung + Service-Station + Wartung + Strom/Verschleiß + restliche Handreinigung + weitere Kosten. Ersparnis = aktuelle Reinigungskosten − neue Kosten.
+    <p class="note">Neue Kosten = Finanzierung + Service-Station + Wartung + Strom/Verschleiß + restliche Handreinigung + weitere Kosten. Ersparnis = aktuelle Reinigungskosten − neue Kosten. Die Lohnsteigerung erhöht die Personalkosten ab dem 2. Jahr, heute wie bei der restlichen Handreinigung; die Bandbreite variiert den Roboter-Anteil um ±15 Prozentpunkte.
       <strong>Alle Preise netto zzgl. MwSt., unverbindliche Preisempfehlung (UVP).</strong> Unverbindliche Beispielkalkulation; tatsächliche Einsparungen hängen von Fläche, Einsatzzeiten, Reinigungsprozess und Standort ab.</p>
     <div class="actions">
       <a class="btn primary" id="cta" href="#lead">Jetzt Angebot anfragen</a>
+      <a class="btn secondary js-demo" href="#lead">Vorführtermin buchen</a>
       <button type="button" class="btn secondary" id="btn-pdf">Auswertung als PDF</button>
       <button type="button" class="btn secondary" id="btn-compare">Szenario merken &amp; vergleichen</button>
       <button type="button" class="btn link" id="btn-share">Link teilen</button>

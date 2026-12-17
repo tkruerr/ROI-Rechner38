@@ -57,3 +57,10 @@ CSS und JS werden nur auf Seiten geladen, die den Shortcode enthalten.
 ```
 zip -r roi-rechner.zip roi-rechner
 ```
+
+## Neu in 1.5.4
+
+- **Lohnsteigerung pro Jahr** (Standard 3 %): erhöht die Personalkosten ab dem 2. Jahr, heute und bei der restlichen Handreinigung. Laufzeit-Ersparnis, Diagramm und Amortisation rechnen damit; zusätzlich wird die Ersparnis pro Monat im letzten Jahr gezeigt.
+- **Bandbreite:** Ersparnis vorsichtig / realistisch / optimistisch (Roboter-Anteil ±15 Prozentpunkte), auch in PDF und Mails.
+- **Nutzen- und Service-Block** unter dem Diagramm (Texte in `templates/rechner.html`).
+- **Vorführtermin buchen:** Button öffnet den Terminplaner aus *Anfragen → Einstellungen* (Standard: Pipedrive-Meetingplaner) in neuem Tab. Ist das Feld leer, öffnet er das Anfrageformular mit dem Haken „Vorführung / Test gewünscht“. Klicks erscheinen in der Statistik.

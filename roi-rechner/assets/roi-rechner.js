@@ -92,7 +92,7 @@
   function robotTasks(r) { return GROUP_TASKS[r.group] || Object.keys(TASKS); }
   function robotOutdoor(r) { return OUTDOOR.indexOf(r.group) >= 0; }
   var CONTACT = "t.krueger@reese-gmbh.de"; // Empfänger, falls das Anfrageformular nicht erreichbar ist (mailto)
-  var DEFAULTS = { area: 1000, days: 5, perday: 1, perf: 400, rate: 23, opex: 300, rest: 100, auto: 70, window: 8,
+  var DEFAULTS = { area: 1000, days: 5, perday: 1, perf: 400, rate: 23, opex: 300, rest: 100, auto: 70, window: 8, lohn: 3,
                    floor: "hart", task: "egal", env: "innen", levels: "eine", count: 1, robot: 0, fin: 2, zins: 5, rv: 10 };
   // ==========================================================================================
 
@@ -104,7 +104,8 @@
   var num = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
   var m2 = function (v) { return num.format(v) + " m²"; };
   var WEEKS = 52 / 12; // Wochen pro Monat
-  var SLIDERS = ["area", "perf", "rate", "opex", "rest", "auto", "window", "zins", "rv"];
+  var SLIDERS = ["area", "perf", "rate", "lohn", "opex", "rest", "auto", "window", "zins", "rv"];
+  var RANGE = 15; // Bandbreite: Roboter-Anteil ± 15 Prozentpunkte (vorsichtig / optimistisch)
   var last = null; // letztes Rechenergebnis (für PDF, Vergleich, Anfrage)
 
   // ---------- Statistik (ohne Cookies, ohne personenbezogene Daten) ----------
@@ -232,24 +233,33 @@
     var buy = !fin.rates;
     var residual = buy ? invest * o.rv / 100 : 0;
     // Kumulierte Kosten Monat für Monat (Kauf: Zahlung zu Beginn, Leasing: Raten im Voraus)
-    var series = [], m;
-    for (m = 0; m <= fin.months; m++) {
-      series.push({ m: m, today: current * m,
-        robot: buy ? (m ? invest + running * m : 0) : (finRobot + finStation + running) * m });
+    // Lohnsteigerung: Personalkosten (heute und restliche Handreinigung) steigen jedes Jahr um o.lohn %
+    var g = (o.lohn || 0) / 100, labor = hours * o.rate, fixed = finRobot + finStation + running - manual;
+    var grow = function (k) { return Math.pow(1 + g, Math.floor((k - 1) / 12)); }; // Faktor im Monat k (ab 1)
+    var series = [{ m: 0, today: 0, robot: 0 }], cToday = 0, cRobot = buy ? invest : 0, m, payback = Infinity;
+    var horizon = Math.max(fin.months, buy ? 240 : 0);
+    for (m = 1; m <= horizon; m++) {
+      cToday += labor * grow(m) + o.opex;
+      cRobot += (buy ? running - manual : fixed) + manual * grow(m);
+      if (payback === Infinity && cToday >= cRobot) payback = buy ? m : m - 1;
+      if (m <= fin.months) series.push({ m: m, today: cToday, robot: cRobot });
     }
-    var payback = buy ? (opSave > 0 ? invest / opSave : Infinity) : (save > 0 ? 0 : Infinity);
-    var termSave = buy ? opSave * fin.months - invest + residual : save * fin.months;
+    if (!buy && payback > fin.months) payback = Infinity;
+    var endT = series[fin.months];
+    var termSave = endT.today - endT.robot + residual;
+    var years = Math.ceil(fin.months / 12), gEnd = Math.pow(1 + g, years - 1);
+    var saveEnd = labor * gEnd + o.opex - (newCost - manual + manual * gEnd); // Ersparnis pro Monat im letzten Jahr
     // Roboter-Laufzeit pro Reinigung gegen das Zeitfenster
     var runtime = o.area * o.auto / 100 / (robot.speed * o.count);
     return { robot: robot, station: station, fin: fin, freq: freq, hours: hours, current: current, invest: invest,
       finRobot: finRobot, finStation: finStation, maint: maint, run: run, freeHours: freeHours, manualHours: manualHours,
       manual: manual, rest: o.rest, newCost: newCost, save: save, opSave: opSave, buy: buy, residual: residual,
-      series: series, payback: payback, termSave: termSave, runtime: runtime, o: o };
+      series: series, payback: payback, termSave: termSave, runtime: runtime, years: years, saveEnd: saveEnd, o: o };
   }
 
   function inputs() {
     return { area: val("area"), days: Math.round(val("days")), perday: +$("perday").value || 1, perf: val("perf"),
-      rate: val("rate"), opex: val("opex"), rest: val("rest"), auto: val("auto"), window: val("window"),
+      rate: val("rate"), lohn: val("lohn"), opex: val("opex"), rest: val("rest"), auto: val("auto"), window: val("window"),
       floor: $("floor").value, task: $("task").value, env: $("env").value, levels: $("levels").value, count: Math.round(val("count")), robot: +$("robot").value, station: +$("station").value,
       fin: +$("fin").value, zins: val("zins"), rv: val("rv"), preset: +$("preset").value };
   }
@@ -280,6 +290,17 @@
   }
 
   // ---------- Ausgabe ----------
+  function paybackText(x) {
+    if (x.buy) return isFinite(x.payback) ? months(Math.ceil(x.payback)) : "nicht absehbar";
+    return x.payback === 0 ? "sofort" : isFinite(x.payback) ? "ab Monat " + (x.payback + 1) : "nicht in der Laufzeit";
+  }
+  // Drei Varianten mit unterschiedlichem Roboter-Anteil (Grenzen 10–95 %)
+  function bandOf(o) {
+    return [-RANGE, 0, RANGE].map(function (d) {
+      var a = d ? Math.max(10, Math.min(95, o.auto + d)) : o.auto;
+      return { auto: a, save: compute(Object.assign({}, o, { auto: a })).save };
+    });
+  }
   function txt(id, s) { if ($(id)) $(id).textContent = s; }
   function months(v) { return num.format(v) + (v === 1 ? " Monat" : " Monate"); }
 
@@ -311,8 +332,20 @@
     txt("o-term", eur.format(x.termSave));
     txt("o-pct", x.current > 0 ? Math.round(x.save / x.current * 100) + " %" : "–");
     txt("l-payback", x.buy ? "Amortisation des Kaufpreises" : "Wirtschaftlich ab");
-    txt("o-payback", x.buy ? (isFinite(x.payback) ? months(Math.ceil(x.payback)) : "nicht absehbar")
-                           : (x.save > 0 ? "sofort" : "nicht in der Laufzeit"));
+    txt("o-payback", paybackText(x));
+    // Lohnsteigerung: Ersparnis im letzten Jahr der Laufzeit
+    var showEnd = o.lohn > 0 && x.years > 1;
+    $("s-end").hidden = !showEnd;
+    txt("l-end", "Ersparnis / Monat im " + x.years + ". Jahr (" + num.format(o.lohn) + " % Lohnsteigerung)");
+    txt("o-end", eur.format(x.saveEnd));
+    // Bandbreite: Roboter-Anteil vorsichtig / realistisch / optimistisch
+    var band = bandOf(o);
+    ["low", "mid", "high"].forEach(function (k, i) {
+      txt("b-" + k, eur.format(band[i].save));
+      $("b-" + k).classList.toggle("neg", band[i].save < 0);
+      txt("b-" + k + "-a", num.format(band[i].auto) + " % Roboter-Anteil");
+    });
+    txt("o-free-ben", num.format(x.freeHours));
     txt("o-free", num.format(x.freeHours) + " Std. / Monat");
     txt("o-free-hint", "≈ " + num.format(x.freeHours * 12) + " Std. im Jahr, die Ihr Team für andere Aufgaben nutzen kann");
     txt("o-runtime", num.format(x.runtime) + " Std.");
@@ -455,7 +488,7 @@
   function snapshot(x) {
     return { robot: x.o.count + " × " + x.robot.name, station: x.station.name, fin: x.fin.name, newCost: x.newCost, save: x.save,
       term: x.termSave, termLabel: x.buy ? "5 Jahre" : x.fin.months + " Monate",
-      payback: x.buy ? (isFinite(x.payback) ? months(Math.ceil(x.payback)) : "–") : (x.save > 0 ? "ab Monat 1" : "–"),
+      payback: isFinite(x.payback) ? paybackText(x) : "–",
       runtime: num.format(x.runtime) + " Std." };
   }
   $("btn-compare").addEventListener("click", function () {
@@ -493,7 +526,7 @@
   }
 
   // ---------- Teilbarer Link ----------
-  var KEYS = { a: "area", d: "days", pd: "perday", pf: "perf", r: "rate", o: "opex", re: "rest", au: "auto", w: "window",
+  var KEYS = { a: "area", d: "days", pd: "perday", pf: "perf", r: "rate", lg: "lohn", o: "opex", re: "rest", au: "auto", w: "window",
                fl: "floor", ta: "task", en: "env", lv: "levels", c: "count", rb: "robot", st: "station", f: "fin", z: "zins", rv: "rv", b: "preset" };
   function shareUrl() {
     var o = inputs(), q = Object.keys(KEYS).map(function (k) {
@@ -557,7 +590,7 @@
       tr("Fläche", m2(o.area) + " " + FLOORS[o.floor]) +
       tr("Reinigungsart", TASKS[o.task]) + tr("Einsatzort", ENVS[o.env] + ", " + LEVELS[o.levels]) +
       tr("Reinigungen", o.days + " Tage/Woche × " + o.perday + " pro Tag = " + num.format(x.freq) + " / Monat") +
-      tr("Manuelle Leistung", num.format(o.perf) + " m²/h") + tr("Stundensatz", eur.format(o.rate) + " /h") +
+      tr("Manuelle Leistung", num.format(o.perf) + " m²/h") + tr("Stundensatz", eur.format(o.rate) + " /h" + (o.lohn ? ", +" + num.format(o.lohn) + " % pro Jahr" : "")) +
       tr("Maschinen-/Betriebskosten heute", eur.format(o.opex) + " / Monat") +
       tr("Anteil Roboter", num.format(o.auto) + " %") + tr("Zeitfenster pro Reinigung", num.format(o.window) + " Std.") +
       tr("Roboter", o.count + " × " + esc(x.robot.name)) + tr("Service-Station", esc(x.station.name)) +
@@ -569,6 +602,8 @@
       tr("Restliche Handreinigung (" + num.format(x.manualHours) + " Std.)", eur.format(x.manual)) +
       tr("Weitere laufende Kosten", eur.format(x.rest)) + '<tr class="sum"><td>Neue Kosten</td><td>' + eur.format(x.newCost) + "</td></tr>" +
       '<tr class="hl"><td>' + $("l-term").textContent + "</td><td>" + eur.format(x.termSave) + "</td></tr>" +
+      (o.lohn > 0 && x.years > 1 ? tr("Ersparnis / Monat im " + x.years + ". Jahr", eur.format(x.saveEnd)) : "") +
+      tr("Bandbreite Ersparnis / Monat", bandText(o)) +
       tr("Roboter-Laufzeit", num.format(x.runtime) + " Std. pro Reinigung") +
       "</table></div></section>" +
       '<section class="rp-card rp-chart"><h2><i>3</i>So viel haben Sie schon gespart</h2>' + chart + "<p>" + esc($("chart-caption").textContent) + "</p></section>" +
@@ -597,18 +632,22 @@
       ["Fläche", m2(o.area) + ", " + FLOORS[o.floor]],
       ["Reinigungsart / Einsatzort", TASKS[o.task] + " / " + ENVS[o.env] + ", " + LEVELS[o.levels]],
       ["Reinigungen", o.days + " Tage/Woche × " + o.perday + " pro Tag (" + num.format(x.freq) + " pro Monat)"],
-      ["Manuelle Leistung / Stundensatz", num.format(o.perf) + " m²/h / " + eur.format(o.rate) + " pro Std."],
+      ["Manuelle Leistung / Stundensatz", num.format(o.perf) + " m²/h / " + eur.format(o.rate) + " pro Std." + (o.lohn ? ", +" + num.format(o.lohn) + " % pro Jahr" : "")],
       ["Anteil Roboter / Zeitfenster", num.format(o.auto) + " % / " + num.format(o.window) + " Std."],
       ["Roboter", o.count + " × " + x.robot.name],
       ["Service-Station", x.station.name],
       ["Finanzierung", x.fin.name + (x.buy ? " (Zins " + num.format(o.zins) + " %, Restwert " + num.format(o.rv) + " %)" : "")],
       ["Aktuelle Kosten / Monat", eur.format(x.current)],
       ["Neue Kosten / Monat", eur.format(x.newCost)],
-      ["Ersparnis / Monat", eur.format(x.save)],
+      ["Ersparnis / Monat", eur.format(x.save) + " (Bandbreite " + bandText(o) + ")"],
       [$("l-term").textContent, eur.format(x.termSave)],
       [$("l-payback").textContent, $("o-payback").textContent],
       ["Freie Personalstunden", num.format(x.freeHours) + " Std. / Monat"]
     ];
+  }
+  function bandText(o) {
+    var b = bandOf(o);
+    return eur.format(b[0].save) + " bis " + eur.format(b[2].save) + " bei " + num.format(b[0].auto) + "–" + num.format(b[2].auto) + " % Roboter-Anteil";
   }
   // Projektangaben aus dem Formular (nach Vorbild einer Bedarfsermittlung)
   function projectLines() {
@@ -671,7 +710,8 @@
         ["Einsatzort", ENVS[o.env] + " · " + LEVELS[o.levels]],
         ["Reinigungen", o.days + " Tage/Woche × " + o.perday + " (" + num.format(x.freq) + " / Monat) · Zeitfenster " + num.format(o.window) + " Std."],
         ["Heutiger Aufwand", num.format(x.hours) + " Std. / Monat · " + eur.format(x.current) + " / Monat"],
-        ["Annahmen", num.format(o.perf) + " m²/h · " + eur.format(o.rate) + " / Std. · Roboter-Anteil " + num.format(o.auto) + " %"],
+        ["Annahmen", num.format(o.perf) + " m²/h · " + eur.format(o.rate) + " / Std. · Roboter-Anteil " + num.format(o.auto) + " % · Lohnsteigerung " + num.format(o.lohn) + " % p. a."],
+        ["Bandbreite Ersparnis", bandText(o) + " / Monat"],
         ["Standorte", sites || "–"], ["Geplanter Start", start || "–"], ["Ziele", goals],
         ["Quelle", $("lf-source").value || "–"]
       ],
@@ -690,6 +730,20 @@
     track("lead_open");
     $("lead").scrollIntoView({ behavior: "smooth", block: "start" });
     setTimeout(function () { $("lf-company").focus({ preventScroll: true }); }, 400);
+  });
+  // Vorführtermin: Buchungslink aus den Plugin-Einstellungen, sonst Anfrageformular mit Haken "Vorführung"
+  var booking = /^https:\/\//.test(CFG.booking || "") ? CFG.booking : "";
+  [].forEach.call(document.querySelectorAll("#roi-calc .js-demo"), function (b) {
+    if (booking) { b.href = booking; b.target = "_blank"; b.rel = "noopener"; }
+    else b.textContent = "Vorführung anfragen";
+    b.addEventListener("click", function (e) {
+      track("demo");
+      if (booking) return;
+      e.preventDefault();
+      var demo = form.querySelector('input[value="Vorführung / Test gewünscht"]');
+      if (demo) demo.checked = true;
+      $("cta").click();
+    });
   });
   $("lead-close").addEventListener("click", function () { $("lead").hidden = true; $("cta").focus(); });
   form.addEventListener("submit", function (e) {

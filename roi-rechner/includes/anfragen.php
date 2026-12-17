@@ -17,6 +17,12 @@ function roi_rechner_contact_email() {
 	return apply_filters( 'roi_rechner_contact_email', 't.krueger@reese-gmbh.de' );
 }
 
+/** Link zum Terminplaner für Vorführungen (Einstellungen > Anfragen > Einstellungen). Leer = Anfrageformular. */
+function roi_rechner_booking_url() {
+	$url = get_option( 'roi_rechner_booking_url', 'https://reesegmbh.pipedrive.com/scheduler/PPx3RWCm/meeting' );
+	return apply_filters( 'roi_rechner_booking_url', 0 === strpos( (string) $url, 'https://' ) ? esc_url_raw( $url ) : '' );
+}
+
 /** Erlaubte Statistik-Ereignisse und ihre Bezeichnung im Adminbereich. */
 function roi_rechner_events() {
 	return array(
@@ -28,6 +34,7 @@ function roi_rechner_events() {
 		'pdf'        => 'PDF erstellt',
 		'share'      => 'Link geteilt',
 		'lead_open'  => 'Formular geöffnet',
+		'demo'       => 'Vorführtermin geklickt',
 		'lead_sent'  => 'Anfrage gesendet',
 	);
 }
@@ -232,6 +239,7 @@ function roi_rechner_handle_event( WP_REST_Request $req ) {
 /** Adminseite „Statistik“ unter ROI-Anfragen. */
 function roi_rechner_admin_menu() {
 	add_submenu_page( 'edit.php?post_type=roi_anfrage', 'ROI-Rechner Statistik', 'Statistik', 'edit_posts', 'roi-rechner-stats', 'roi_rechner_stats_page' );
+	add_submenu_page( 'edit.php?post_type=roi_anfrage', 'ROI-Rechner Einstellungen', 'Einstellungen', 'manage_options', 'roi-rechner-settings', 'roi_rechner_settings_page' );
 }
 add_action( 'admin_menu', 'roi_rechner_admin_menu' );
 
@@ -287,3 +295,44 @@ function roi_rechner_cpt_column( $col, $post_id ) {
 	}
 }
 add_action( 'manage_roi_anfrage_posts_custom_column', 'roi_rechner_cpt_column', 10, 2 );
+
+/** Einstellungen: Terminplaner-Link für den Button „Vorführtermin buchen“. */
+function roi_rechner_register_settings() {
+	register_setting(
+		'roi_rechner_settings',
+		'roi_rechner_booking_url',
+		array(
+			'type'              => 'string',
+			'sanitize_callback' => function ( $v ) {
+				$v = esc_url_raw( trim( (string) $v ) );
+				return 0 === strpos( $v, 'https://' ) ? $v : '';
+			},
+			'default'           => 'https://reesegmbh.pipedrive.com/scheduler/PPx3RWCm/meeting',
+		)
+	);
+}
+add_action( 'admin_init', 'roi_rechner_register_settings' );
+
+function roi_rechner_settings_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	?>
+	<div class="wrap">
+		<h1>ROI-Rechner Einstellungen</h1>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'roi_rechner_settings' ); ?>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="roi_rechner_booking_url">Terminplaner-Link</label></th>
+					<td>
+						<input type="url" class="regular-text" id="roi_rechner_booking_url" name="roi_rechner_booking_url" value="<?php echo esc_attr( get_option( 'roi_rechner_booking_url', 'https://reesegmbh.pipedrive.com/scheduler/PPx3RWCm/meeting' ) ); ?>" placeholder="https://">
+						<p class="description">Ziel des Buttons „Vorführtermin buchen“ (z. B. Pipedrive-Meetingplaner, öffnet in neuem Tab). Leer lassen: Der Button öffnet stattdessen das Anfrageformular mit dem Wunsch „Vorführung“.</p>
+					</td>
+				</tr>
+			</table>
+			<?php submit_button(); ?>
+		</form>
+	</div>
+	<?php
+}
