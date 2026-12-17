@@ -72,7 +72,7 @@
     font-variant-numeric:tabular-nums; letter-spacing:-.01em; margin:4px 0 14px; }
   #roi-calc .big.neg { color:#ffb3a7; }
   #roi-calc .warn { margin:12px 0 0; padding:10px 14px; border:1px solid #ffb3a7; color:#fff; font-size:.9rem; }
-  #roi-calc .note { color:rgba(255,255,255,.72); font-size:.85rem; margin:28px 0 0; max-width:75ch; }
+  #roi-calc .note { color:rgba(255,255,255,.82); font-size:.9rem; line-height:1.6; margin:28px 0 0; max-width:75ch; }
 
   /* Buttons wie auf reese-gmbh.de: Pille, Versalien, Roboto */
   #roi-calc .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
@@ -149,7 +149,7 @@ body.roi-landing .wp-site-blocks { padding:0; }
              linear-gradient(135deg, #00243f 0%, var(--navy-deep) 45%, var(--navy) 100%); }
 .rl-hero-in { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:48px; align-items:center; padding:64px 24px 96px; }
 .rl-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2);
-  font:500 12px/1.2 var(--head); letter-spacing:1px; text-transform:uppercase; color:#d8f1f4; }
+  font:500 13px/1.2 var(--head); letter-spacing:1px; text-transform:uppercase; color:#d8f1f4; }
 .rl-badge i { width:8px; height:8px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px rgba(94,190,200,.25); }
 .rl-hero h1 { font-size:clamp(2rem, 4.2vw, 3.3rem); font-weight:700; line-height:1.08; letter-spacing:-.01em; margin:18px 0 16px; color:#fff; text-wrap:balance; }
 .rl-hero p { font-size:1.1rem; color:rgba(255,255,255,.82); max-width:54ch; margin:0 0 28px; }
@@ -162,7 +162,7 @@ body.roi-landing .wp-site-blocks { padding:0; }
 .rl-hero-card li:last-child { border-bottom:0; }
 .rl-hero-card li b { color:#fff; font-weight:600; }
 .rl-hero-card li::before { content:counter(s); flex:none; width:30px; height:30px; border-radius:50%; background:var(--teal); color:var(--ink); font:700 14px/30px var(--head); text-align:center; }
-.rl-hero-brands { margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,.18); font:500 12px/1 var(--head); letter-spacing:2px; text-transform:uppercase; color:var(--teal-soft); }
+.rl-hero-brands { margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,.18); font:500 13px/1 var(--head); letter-spacing:2px; text-transform:uppercase; color:var(--teal-soft); }
 
 /* Vorteilsleiste */
 .rl-usp { position:relative; z-index:2; margin-top:-56px; }
@@ -194,7 +194,7 @@ body.roi-landing .wp-site-blocks { padding:0; }
 .rl-footer p { margin:0; }
 .rl-footer a { text-decoration:none; }
 .rl-footer a:hover { color:var(--teal-soft); }
-.rl-copy { border-top:1px solid rgba(255,255,255,.12); padding-top:16px; padding-bottom:20px; font-size:.8rem; }
+.rl-copy { border-top:1px solid rgba(255,255,255,.12); padding-top:16px; padding-bottom:20px; font-size:.85rem; }
 
 /* Schnellkontakt rechts */
 .rl-float { position:fixed; right:16px; top:50%; transform:translateY(-50%); z-index:40; display:flex; flex-direction:column; gap:8px;
@@ -238,3 +238,172 @@ body.roi-landing .wp-site-blocks { padding:0; }
 .rl-content a { color:var(--navy); text-decoration:underline; text-decoration-color:var(--teal); text-underline-offset:3px; }
 .rl-content strong { color:#2f3a4a; }
 @media (max-width:600px) { .rl-content { padding:28px 20px; } }
+
+
+/* ==========================================================================
+   Feinschliff v1.3.1
+   ========================================================================== */
+/* Sprunglink für Tastatur/Screenreader */
+.rl-skip { position:absolute; left:12px; top:-60px; z-index:100; background:#fff; color:#005186; padding:10px 16px; border-radius:8px; font:600 14px/1 "Roboto", system-ui, sans-serif; box-shadow:0 4px 14px rgba(0,0,0,.2); }
+.rl-skip:focus { top:12px; }
+.rl-anchor { display:block; position:relative; top:-100px; visibility:hidden; }
+#inhalt { scroll-margin-top:100px; }
+
+/* Größere Klickflächen */
+.rl-nav a { padding:13px 18px; }
+.rl-tel { padding:12px 4px; }
+.rl-footer p a { display:inline-block; padding:5px 0; }
+.rl-footer p { line-height:1.5; }
+
+/* Schnellkontakt nur auf breiten Bildschirmen (überdeckt sonst Inhalte) */
+@media (max-width:1320px) { .rl-float { display:none; } }
+
+/* Menü-Button fürs Handy/Tablet */
+.rl-menu { display:none; width:44px; height:44px; border:1px solid var(--line); border-radius:12px; background:#fff; padding:0; cursor:pointer;
+  flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+.rl-menu span { display:block; width:18px; height:2px; border-radius:2px; background:var(--navy); transition:transform .2s, opacity .2s; }
+.rl-menu[aria-expanded="true"] span:nth-child(1) { transform:translateY(6px) rotate(45deg); }
+.rl-menu[aria-expanded="true"] span:nth-child(2) { opacity:0; }
+.rl-menu[aria-expanded="true"] span:nth-child(3) { transform:translateY(-6px) rotate(-45deg); }
+.rl-nav-tel { display:none !important; }
+
+/* Rechner: Nummern 1-2-3 wie im Hero */
+#roi-calc h2 { display:flex; align-items:center; gap:12px; }
+#roi-calc h2 .num { flex:none; width:32px; height:32px; border-radius:50%; background:var(--teal); color:#0b2238; font:700 15px/32px var(--head); text-align:center; }
+
+/* Rechter Kasten: Zusammenfassung als Box unten, beide Kästen gleich gefüllt */
+#roi-calc .panel { display:flex; flex-direction:column; }
+#roi-calc .panel-robot .summary { margin-top:auto; padding:18px 20px 6px; border:0; border-radius:12px; background:#eef7f8; }
+#roi-calc .summary-title { font:600 13px/1.2 var(--head); letter-spacing:1px; text-transform:uppercase; color:var(--navy); margin-bottom:4px; }
+#roi-calc .panel-robot .summary .stat { border-color:#d3e6ea; }
+#roi-calc .panel-robot .summary .stat b { color:var(--navy); font-size:1.05rem; }
+#roi-calc .panel-robot .field:last-of-type { margin-bottom:24px; }
+
+/* Größere Schieberegler */
+#roi-calc input[type=range] { height:32px; }
+#roi-calc input[type=range]::-webkit-slider-runnable-track { height:6px; border-radius:3px; }
+#roi-calc input[type=range]::-webkit-slider-thumb { width:24px; height:24px; margin-top:-9px; }
+#roi-calc input[type=range]::-moz-range-track, #roi-calc input[type=range]::-moz-range-progress { height:6px; border-radius:3px; }
+#roi-calc input[type=range]::-moz-range-thumb { width:20px; height:20px; }
+#roi-calc .unit { min-width:44px; }
+
+/* Ergebnis: Kosten links, Ersparnis als hervorgehobene Karte rechts */
+#roi-calc .result .grid { align-items:start; gap:28px; }
+#roi-calc .costs-title { font:600 13px/1.2 var(--head); letter-spacing:1px; text-transform:uppercase; color:var(--teal-soft); margin:6px 0 6px; }
+#roi-calc .result .stat.total { border-top:2px solid rgba(255,255,255,.5); margin-top:0; }
+#roi-calc .result .costs .stat:nth-last-child(2) { border-bottom:0; }
+#roi-calc .save-card { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:22px 24px 8px; }
+#roi-calc .save-card .save-label { font:600 13px/1.2 var(--head); letter-spacing:1px; text-transform:uppercase; color:var(--teal-soft); }
+#roi-calc .save-card .big { font-weight:500; color:#fff; margin:6px 0 10px; }
+#roi-calc .save-card .big.neg { color:#ffb3a7; }
+#roi-calc .save-card .stat:last-of-type { border-bottom:0; }
+#roi-calc .actions { align-items:center; }
+#roi-calc .cta-note { color:rgba(255,255,255,.85); font-size:.92rem; }
+
+/* Kontaktbereich (Landingpage) */
+.rl-contact { padding:8px 0 64px; scroll-margin-top:90px; }
+.rl-contact-head { display:flex; justify-content:space-between; align-items:end; gap:12px 40px; flex-wrap:wrap; margin-bottom:22px; }
+.rl-contact h2 { font-size:clamp(1.5rem, 2.6vw, 2rem); font-weight:700; color:var(--navy); }
+.rl-contact-head p { margin:0; max-width:52ch; }
+.rl-contact-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px; }
+.rl-contact-card { display:flex; flex-direction:column; gap:4px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:24px; text-decoration:none;
+  box-shadow:0 10px 30px rgba(0,61,102,.07); transition:transform .15s, box-shadow .15s; }
+a.rl-contact-card:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgba(0,61,102,.13); }
+.rl-contact-card b { font:600 17px/1.3 var(--head); color:var(--navy); margin-top:8px; }
+.rl-contact-card > span:last-child { color:#4b5566; overflow-wrap:anywhere; }
+.rl-ico { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg, var(--navy), #0a6aa0); }
+.rl-ico svg { width:22px; height:22px; fill:#fff; }
+
+/* Inhaltsseiten: Text + Seitenleiste */
+.rl-page-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:28px; align-items:start; }
+.rl-content { max-width:none; }
+.rl-content h2 { scroll-margin-top:100px; }
+.rl-page { padding-bottom:64px; }
+.rl-side { position:sticky; top:110px; display:flex; flex-direction:column; gap:20px; }
+.admin-bar .rl-side { top:142px; }
+.rl-side-card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px 24px; box-shadow:0 10px 30px rgba(0,61,102,.07); }
+.rl-side-card b { display:block; font:600 15px/1.3 var(--head); color:var(--navy); margin-bottom:10px; }
+.rl-side-card p { margin:0 0 12px; font-size:.95rem; }
+.rl-side-card p a { color:var(--navy); text-decoration:none; display:inline-block; padding:3px 0; }
+.rl-side-contact { background:linear-gradient(135deg, #f3fafb, #fff); }
+.rl-side-contact .rl-btn { width:100%; margin-top:4px; }
+.rl-toc ol { margin:0; padding:0; list-style:none; counter-reset:t; }
+.rl-toc li { counter-increment:t; }
+.rl-toc a { display:flex; gap:10px; padding:7px 0; color:#4b5566; text-decoration:none; font-size:.93rem; border-bottom:1px solid #eef1f5; }
+.rl-toc li:last-child a { border-bottom:0; }
+.rl-toc a::before { content:counter(t); flex:none; width:22px; height:22px; border-radius:50%; background:#eef7f8; color:var(--navy); font:600 12px/22px var(--head); text-align:center; }
+.rl-toc a:hover { color:var(--navy); }
+
+/* ---------- Tablet ---------- */
+@media (max-width:960px) {
+  .rl-menu { display:inline-flex; order:3; }
+  .rl-header-in { gap:14px; }
+  .rl-header-cta { margin-left:auto; }
+  .rl-nav { display:none; position:absolute; left:0; right:0; top:100%; margin:0; flex-direction:column; gap:0; padding:8px 16px 16px;
+    background:#fff; border-radius:0; border-bottom:1px solid var(--line); box-shadow:0 14px 30px rgba(0,61,102,.12); }
+  .rl-nav.is-open { display:flex; }
+  .rl-nav a { padding:14px 8px; border-radius:8px; font-size:16px; border-bottom:1px solid #eef1f5; }
+  .rl-nav a:hover { box-shadow:none; background:#f1f4f8; }
+  .rl-nav-tel { display:block !important; border-bottom:0 !important; color:var(--navy); font-weight:600 !important; }
+  .rl-header-in { position:relative; }
+  .rl-hero-card { padding:22px 24px; }
+  .rl-hero-card ol { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
+  .rl-hero-card li { flex-direction:column; align-items:flex-start; gap:8px; border-bottom:0; padding:0; font-size:.95rem; }
+  .rl-hero-card h2 { margin-bottom:12px; }
+  .rl-page-grid { grid-template-columns:minmax(0,1fr); }
+  .rl-side { position:static; flex-direction:row; flex-wrap:wrap; }
+  .rl-side > * { flex:1 1 280px; }
+  .rl-contact-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .rl-contact-card { flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:16px; padding:18px 20px; }
+  .rl-contact-card b { margin:0; }
+  .rl-contact-card > span:last-child { flex-basis:100%; padding-left:60px; margin-top:-22px; }
+}
+@media (max-width:900px) {
+  #roi-calc .grid, .rl #roi-calc .grid { grid-template-columns:minmax(0,1fr); }
+}
+
+/* ---------- Handy ---------- */
+@media (max-width:600px) {
+  .rl-header-in { height:64px; }
+  .rl-header .rl-btn { display:none; }
+  .rl-hero-card { display:none; }
+  .rl-hero-in { padding:32px 14px 84px; }
+  .rl-hero h1 { font-size:2rem; }
+  .rl-hero p { font-size:1rem; margin-bottom:22px; }
+  .rl-hero-btns .rl-btn { flex:1 1 100%; }
+  .rl-usp-in { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .rl-usp-in > div { padding:16px 14px; border-left:1px solid var(--line) !important; border-top:0; }
+  .rl-usp-in > div:nth-child(odd) { border-left:0 !important; }
+  .rl-usp-in > div:nth-child(n+3) { border-top:1px solid var(--line); }
+  .rl-usp b { font-size:14px; }
+  .rl-usp span { font-size:.82rem; }
+  #roi-calc .panel, #roi-calc .result { padding:24px 18px; }
+  #roi-calc .save-card { padding:18px 18px 6px; }
+  #roi-calc .actions .btn { width:100%; justify-content:center; }
+  .rl-content { padding:28px 20px; }
+  .rl-hero-sm .rl-wrap { padding-top:28px; padding-bottom:80px; }
+}
+/* Zusammenfassung als zwei Kennzahl-Kacheln */
+#roi-calc .panel-robot .summary { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:18px; }
+#roi-calc .panel-robot .summary-title { grid-column:1 / -1; margin:0; }
+#roi-calc .panel-robot .summary .stat { flex-direction:column-reverse; justify-content:flex-end; gap:4px; background:#fff; border:0; border-radius:10px; padding:14px 16px; }
+#roi-calc .panel-robot .summary .stat span { font-size:.88rem; line-height:1.35; }
+#roi-calc .panel-robot .summary .stat b { font:500 1.6rem/1.1 var(--head); color:var(--navy); }
+/* Fußzeile: gleichmäßige Zeilen */
+.rl-footer p { line-height:1.9; }
+.rl-footer p a { display:inline; padding:0; }
+.rl-contact-head { align-items:center; }
+
+/* Feinschliff v1.3.1 – Kontaktkarten mobil, Footer-Abstände */
+@media (max-width:960px) {
+  .rl-contact-card { display:grid; grid-template-columns:44px minmax(0,1fr); grid-template-rows:auto auto; column-gap:16px; row-gap:2px; align-items:center; flex-wrap:nowrap; }
+  .rl-contact-card .rl-ico { grid-row:1 / span 2; }
+  .rl-contact-card b { margin:0; align-self:end; }
+  .rl-contact-card > span:last-child { padding-left:0; margin-top:0; align-self:start; line-height:1.45; }
+}
+@media (max-width:600px) {
+  .rl-footer .rl-footer-in { padding:40px 14px 24px; gap:24px; }
+  .rl-footer .rl-copy { padding:16px 14px 24px; }
+}
+.rl-footer .rl-copy { border-top:0; background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)) no-repeat 24px 0 / calc(100% - 48px) 1px; }
+@media (max-width:600px) { .rl-footer .rl-copy { background-position:14px 0; background-size:calc(100% - 28px) 1px; } }

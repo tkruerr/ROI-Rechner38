@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ROI-Rechner Reinigungsroboter
  * Description:       Interaktiver ROI-Rechner für Reinigungsroboter. Einbinden per Shortcode [roi_rechner] auf einer beliebigen Seite oder in einem Beitrag.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Requires at least: 5.0
  * Requires PHP:      7.0
  * Author:            Roboter38
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ROI_RECHNER_VERSION', '1.3.0' );
+define( 'ROI_RECHNER_VERSION', '1.3.1' );
 
 /**
  * CSS und JS registrieren. Geladen werden sie nur auf Seiten, die den Shortcode enthalten.
@@ -105,3 +105,57 @@ function roi_rechner_template( $template ) {
 	return $template;
 }
 add_filter( 'template_include', 'roi_rechner_template', 99 );
+
+/**
+ * Kopfbereich ergänzen: Favicon und Meta-Beschreibung (nur wenn kein SEO-Plugin aktiv ist).
+ */
+function roi_rechner_head() {
+	$tpl = roi_rechner_design_template();
+	if ( ! $tpl ) {
+		return;
+	}
+	$assets = roi_rechner_assets_url();
+	if ( ! has_site_icon() ) {
+		echo '<link rel="icon" href="' . esc_url( $assets . 'favicon.png' ) . '" sizes="96x96" type="image/png">' . "\n";
+		echo '<link rel="apple-touch-icon" href="' . esc_url( $assets . 'apple-touch-icon.png' ) . '">' . "\n";
+	}
+	if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) ) {
+		return;
+	}
+	$slug = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
+	if ( 'landing.php' === $tpl ) {
+		$desc = 'ROI-Rechner für Reinigungsroboter von Pudu, Gausium und Ikitbot: monatliche Ersparnis, Amortisation und Finanzierung in zwei Minuten berechnen. Beratung durch die Reese GmbH in Braunschweig.';
+	} elseif ( 'impressum' === $slug ) {
+		$desc = 'Impressum der REESE GmbH, Dieselstraße 6, 38122 Braunschweig.';
+	} elseif ( 'datenschutz' === $slug ) {
+		$desc = 'Datenschutzerklärung der REESE GmbH für roboter38.de: welche Daten wir verarbeiten und welche Rechte Sie haben.';
+	} else {
+		$desc = wp_trim_words( wp_strip_all_tags( get_post_field( 'post_content', get_queried_object_id() ) ), 28, '…' );
+	}
+	if ( $desc ) {
+		echo '<meta name="description" content="' . esc_attr( $desc ) . '">' . "\n";
+	}
+}
+add_action( 'wp_head', 'roi_rechner_head', 2 );
+
+/**
+ * Datenschutz: Für Besucher keine unnötigen Skripte laden.
+ * - WordPress-Emoji-Skript (kann Grafiken von WordPress-Servern nachladen)
+ * - Cookie-Skript des vorinstallierten „Strato Assistant“ (setzt sonst ein Cookie bei jedem Besucher)
+ */
+function roi_rechner_privacy_cleanup() {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+}
+add_action( 'init', 'roi_rechner_privacy_cleanup' );
+
+function roi_rechner_dequeue_strato() {
+	if ( is_admin() || is_user_logged_in() ) {
+		return;
+	}
+	wp_dequeue_script( 'strato-assistant-wp-cookies' );
+	wp_deregister_script( 'strato-assistant-wp-cookies' );
+}
+add_action( 'wp_enqueue_scripts', 'roi_rechner_dequeue_strato', 999 );
+add_action( 'wp_print_scripts', 'roi_rechner_dequeue_strato', 999 );

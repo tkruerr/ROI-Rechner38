@@ -6,21 +6,34 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 $roi_assets = roi_rechner_assets_url();
+$roi_landing = ! empty( $roi_is_landing );
 ?>
-  <section class="rl-cta" id="kontakt">
-    <div class="rl-wrap"><div class="rl-cta-in">
-      <div>
-        <h2>Lassen Sie uns über Ihre Fläche sprechen.</h2>
+<?php if ( $roi_landing ) : ?>
+  <section class="rl-contact" id="kontakt" aria-labelledby="rl-contact-h">
+    <div class="rl-wrap">
+      <div class="rl-contact-head">
+        <h2 id="rl-contact-h">So erreichen Sie uns</h2>
         <p>Wir prüfen Ihre Zahlen, beraten Sie persönlich und melden uns innerhalb von 24 Stunden.</p>
       </div>
-      <div class="rl-cta-btns">
-        <a class="rl-btn rl-btn-teal" href="mailto:t.krueger@reese-gmbh.de?subject=Anfrage%20Reinigungsroboter">Angebot anfragen</a>
-        <a class="rl-btn rl-btn-ghost" href="tel:+49531289289">0531 289289</a>
+      <div class="rl-contact-grid">
+        <a class="rl-contact-card" href="tel:+49531289289">
+          <span class="rl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
+          <b>Anrufen</b><span>0531 289289</span>
+        </a>
+        <a class="rl-contact-card" href="mailto:t.krueger@reese-gmbh.de?subject=Anfrage%20Reinigungsroboter">
+          <span class="rl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></span>
+          <b>E-Mail schreiben</b><span>t.krueger@reese-gmbh.de</span>
+        </a>
+        <div class="rl-contact-card">
+          <span class="rl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>
+          <b>Vor Ort in Braunschweig</b><span>Dieselstraße 6, 38122 Braunschweig</span>
+        </div>
       </div>
-    </div></div>
+    </div>
   </section>
+<?php endif; ?>
 
-  <footer class="rl-footer">
+  <footer class="rl-footer"<?php echo $roi_landing ? '' : ' id="kontakt"'; ?>>
     <div class="rl-wrap rl-footer-in">
       <div>
         <img src="<?php echo esc_url( $roi_assets . 'reese_logo_white.svg' ); ?>" alt="Reese GmbH" width="130" height="35">
@@ -47,6 +60,16 @@ $roi_assets = roi_rechner_assets_url();
     <a href="mailto:t.krueger@reese-gmbh.de?subject=Anfrage%20Reinigungsroboter" aria-label="E-Mail schreiben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></a>
   </div>
 </div>
+<script>
+(function () {
+  var b = document.querySelector('.rl-menu'), n = document.getElementById('rl-nav');
+  if (!b || !n) return;
+  function set(open) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen'); n.classList.toggle('is-open', open); }
+  b.addEventListener('click', function () { set(b.getAttribute('aria-expanded') !== 'true'); });
+  n.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+})();
+</script>
 <?php wp_footer(); ?>
 </body>
 </html>

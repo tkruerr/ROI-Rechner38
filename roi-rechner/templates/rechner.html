@@ -2,14 +2,14 @@
 
   <div class="grid">
     <section class="panel">
-      <h2>Ihre aktuelle Reinigung</h2>
+      <h2><span class="num" aria-hidden="true">1</span>Ihre aktuelle Reinigung</h2>
       <div class="field">
         <label for="area">Zu reinigende Fläche <span class="hint">Gesamtfläche, die regelmäßig gereinigt wird</span></label>
         <div class="row"><input type="range" id="area-r" min="100" max="20000" step="50"><input type="number" id="area" min="0" step="50"><span class="unit">m²</span></div>
       </div>
       <div class="field">
         <label for="freq">Reinigungen pro Monat <span class="hint">z. B. 21,7 = jeden Werktag</span></label>
-        <div class="row"><input type="range" id="freq-r" min="1" max="31" step="0.1"><input type="number" id="freq" min="0" step="0.1"><span class="unit">×</span></div>
+        <div class="row"><input type="range" id="freq-r" min="1" max="31" step="0.1"><input type="number" id="freq" min="0" step="0.1"><span class="unit">/Mon.</span></div>
       </div>
       <div class="field">
         <label for="perf">Manuelle Reinigungsleistung</label>
@@ -29,8 +29,8 @@
       </div>
     </section>
 
-    <section class="panel">
-      <h2>Roboter &amp; Finanzierung</h2>
+    <section class="panel panel-robot">
+      <h2><span class="num" aria-hidden="true">2</span>Roboter &amp; Finanzierung</h2>
       <div class="field">
         <label for="robot">Reinigungsroboter</label>
         <select id="robot"></select>
@@ -49,6 +49,7 @@
         <select id="fin"></select>
       </div>
       <div class="summary">
+      <div class="summary-title">Ihre aktuelle Situation</div>
       <div class="stat"><span>Aktuelle Reinigungsstunden pro Monat</span><b id="o-hours"></b></div>
       <div class="stat"><span>Aktuelle Reinigungskosten pro Monat</span><b id="o-current"></b></div>
       </div>
@@ -56,16 +57,17 @@
   </div>
 
   <section class="result">
-    <h2>Ihr Ergebnis</h2>
+    <h2><span class="num" aria-hidden="true">3</span>Ihr Ergebnis</h2>
     <div class="grid">
-      <div>
+      <div class="costs">
+        <div class="costs-title">Neue monatliche Kosten</div>
         <div class="stat"><span>Finanzierung Roboter / Monat</span><b id="o-fin"></b></div>
         <div class="stat"><span>Service-Station / Monat</span><b id="o-station"></b></div>
         <div class="stat"><span>Wartungsvertrag / Monat</span><b id="o-maint"></b></div>
         <div class="stat"><span>Verbleibende Kosten / Monat</span><b id="o-rest"></b></div>
         <div class="stat total"><span>Neue Kosten / Monat</span><b id="o-new"></b></div>
       </div>
-      <div>
+      <div class="save-card">
         <div class="save-label">Ersparnis pro Monat</div>
         <div class="big" id="o-save"></div>
         <div class="stat"><span>Ersparnis pro Jahr</span><b id="o-year"></b></div>

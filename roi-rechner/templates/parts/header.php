@@ -16,6 +16,7 @@ $roi_calc   = roi_rechner_calc_url();
 </head>
 <body <?php body_class( 'roi-landing' ); ?>>
 <?php wp_body_open(); ?>
+<a class="rl-skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="rl">
 
   <header class="rl-header">
@@ -23,10 +24,12 @@ $roi_calc   = roi_rechner_calc_url();
       <a class="rl-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Reese GmbH – Startseite">
         <img src="<?php echo esc_url( $roi_assets . 'reese_logo.svg' ); ?>" alt="Reese GmbH" width="150" height="40">
       </a>
-      <nav class="rl-nav" aria-label="Seitennavigation">
+      <button class="rl-menu" type="button" aria-expanded="false" aria-controls="rl-nav" aria-label="Menü öffnen"><span></span><span></span><span></span></button>
+      <nav class="rl-nav" id="rl-nav" aria-label="Seitennavigation">
         <a href="<?php echo esc_url( $roi_calc . '#rechner' ); ?>">ROI-Rechner</a>
         <a href="<?php echo esc_url( $roi_calc . '#vorteile' ); ?>">Vorteile</a>
         <a href="#kontakt">Kontakt</a>
+        <a class="rl-nav-tel" href="tel:+49531289289">Anrufen: 0531 289289</a>
       </nav>
       <div class="rl-header-cta">
         <a class="rl-tel" href="tel:+49531289289">0531 289289</a>

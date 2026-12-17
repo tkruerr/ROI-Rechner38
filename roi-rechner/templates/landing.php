@@ -5,6 +5,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+$roi_is_landing = true;
 include __DIR__ . '/parts/header.php';
 ?>
   <section class="rl-hero">
@@ -39,7 +40,8 @@ include __DIR__ . '/parts/header.php';
     </div></div>
   </section>
 
-  <main class="rl-main" id="rechner">
+  <main class="rl-main" id="inhalt">
+    <span id="rechner" class="rl-anchor"></span>
     <div class="rl-wrap">
       <?php
       if ( is_singular() ) {
