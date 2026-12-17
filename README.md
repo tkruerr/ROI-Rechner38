@@ -33,6 +33,9 @@ daher dort nur UVP-Preise eintragen. Nach einer Änderung die Version in `roi-re
 - Diagramm der kumulierten Kosten, Szenarienvergleich, PDF-Auswertung (Druckdialog), teilbarer Link
 - Anfrageformular: Anfragen landen im Adminbereich unter **ROI-Anfragen** und per E-Mail beim Vertrieb
   (Empfänger per Filter `roi_rechner_contact_email` änderbar). Kommt keine Mail an, steht die Anfrage trotzdem dort.
+- Anfrage- und Bestätigungsmail als HTML im Reese-Design (`includes/mails.php`). Absender ist
+  t.krueger@reese-gmbh.de, sobald ein SMTP-Plugin (z. B. WP Mail SMTP) aktiv ist; ohne SMTP-Plugin sendet
+  WordPress mit seiner Standardadresse und „Antwort an“ zeigt auf Tim Krüger.
 - Anonyme Nutzungsstatistik ohne Cookies unter **ROI-Anfragen → Statistik**
 
 ## Aufbau

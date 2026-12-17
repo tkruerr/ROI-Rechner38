@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/mails.php';
+
 /** Empfänger der Anfragen. Änderbar per Filter 'roi_rechner_contact_email'. */
 function roi_rechner_contact_email() {
 	return apply_filters( 'roi_rechner_contact_email', 't.krueger@reese-gmbh.de' );
@@ -148,19 +150,61 @@ function roi_rechner_handle_lead( WP_REST_Request $req ) {
 		)
 	);
 
-	$to      = roi_rechner_contact_email();
-	$subject = 'ROI-Rechner: Anfrage von ' . $company;
-	$sent    = wp_mail( $to, $subject, $body, array( 'Reply-To: ' . $name . ' <' . $email . '>' ) );
+	$to       = roi_rechner_contact_email();
+	$kpis     = roi_rechner_clean_kpis( isset( $p['kpis'] ) ? $p['kpis'] : null );
+	$sections = roi_rechner_clean_sections( isset( $p['sections'] ) ? $p['sections'] : null );
+	if ( ! $sections ) {
+		$sections = array( array( 'title' => 'Berechnung', 'rows' => roi_rechner_clean_rows( isset( $p['summary'] ) ? $p['summary'] : null, 30 ) ) );
+	}
+	$has_kpis = '' !== $kpis['save'];
+
+	// Interne Mail an den Vertrieb
+	$contact_rows = array(
+		array( 'Firma', esc_html( $company ) ),
+		array( 'Ansprechpartner', esc_html( $name ) ),
+		array( 'E-Mail', '<a href="mailto:' . esc_attr( $email ) . '" style="color:#005186;">' . esc_html( $email ) . '</a>' ),
+		array( 'Telefon', $phone ? '<a href="tel:' . esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ) . '" style="color:#005186;">' . esc_html( $phone ) . '</a>' : '–' ),
+	);
+	$html = roi_rechner_mail_html(
+		array(
+			'title'      => 'Neue Anfrage: ' . $company,
+			'preheader'  => $name . ( $has_kpis ? ' · Ersparnis ' . $kpis['save'] . ' / Monat' : '' ),
+			'intro'      => 'Über den ROI-Rechner ist eine neue Anfrage eingegangen. Antworten Sie einfach auf diese E-Mail, die Antwort geht direkt an ' . esc_html( $name ) . '.',
+			'contact'    => $contact_rows,
+			'message'    => $message,
+			'kpis'       => $has_kpis ? $kpis : null,
+			'sections'   => $sections,
+			'link'       => $link,
+			'link_label' => 'Berechnung öffnen',
+			'admin_link' => $post_id && ! is_wp_error( $post_id ) ? admin_url( 'post.php?post=' . (int) $post_id . '&action=edit' ) : '',
+		)
+	);
+	$subject = 'ROI-Rechner: Anfrage von ' . $company . ( $has_kpis ? ' (' . $kpis['save'] . ' / Monat)' : '' );
+	$sent    = roi_rechner_send_html( $to, $subject, $html, $body, $name . ' <' . $email . '>' );
 	if ( $post_id && ! is_wp_error( $post_id ) ) {
 		update_post_meta( $post_id, '_roi_mail_sent', $sent ? 1 : 0 );
 	}
 
+	// Bestätigung mit Auswertung an den Anfragenden (nur auf Wunsch)
 	if ( $copy ) {
-		$copy_body = "Guten Tag $name,\n\nvielen Dank für Ihre Anfrage. Hier ist Ihre Berechnung aus dem ROI-Rechner:\n\n$calc\n" .
+		$sender    = roi_rechner_mail_sender();
+		$copy_text = "Guten Tag $name,\n\nvielen Dank für Ihre Anfrage. Hier ist Ihre Berechnung aus dem ROI-Rechner:\n\n$calc\n" .
 			( $link ? "\nBerechnung erneut öffnen: $link\n" : '' ) .
 			"\nAlle Preise netto zzgl. MwSt. Unverbindliche Beispielkalkulation.\n" .
-			"Wir melden uns in der Regel innerhalb eines Werktags bei Ihnen.\n\nMit freundlichen Grüßen\nREESE GmbH · Tim Krüger\n$to · Tel. 0531 289289\n" . home_url( '/' ) . "\n";
-		wp_mail( $email, 'Ihre ROI-Berechnung für Reinigungsroboter', $copy_body, array( 'Reply-To: ' . $to ) );
+			"Wir melden uns in der Regel innerhalb eines Werktags bei Ihnen.\n\nMit freundlichen Grüßen\nTim Krüger\nREESE GmbH\n" . $sender['email'] . ' · Tel. ' . $sender['phone'] . "\n" . home_url( '/' ) . "\n";
+		$copy_html = roi_rechner_mail_html(
+			array(
+				'title'      => 'Ihre ROI-Berechnung',
+				'preheader'  => $has_kpis ? 'Ihre Ersparnis: ' . $kpis['save'] . ' pro Monat. Wir melden uns innerhalb eines Werktags.' : 'Vielen Dank für Ihre Anfrage.',
+				'intro'      => 'Guten Tag ' . esc_html( $name ) . ',<br><br>vielen Dank für Ihre Anfrage. Hier ist Ihre Berechnung auf einen Blick. Wir melden uns in der Regel <b>innerhalb eines Werktags</b> bei Ihnen.',
+				'kpis'       => $has_kpis ? $kpis : null,
+				'sections'   => $sections,
+				'link'       => $link,
+				'link_label' => 'Berechnung erneut öffnen',
+				'outro'      => 'Fragen vorab? Antworten Sie einfach auf diese E-Mail oder rufen Sie mich an.<br><br>Mit freundlichen Grüßen<br><b style="color:#005186;">Tim Krüger</b><br>REESE GmbH',
+			)
+		);
+		roi_rechner_send_html( $email, 'Ihre ROI-Berechnung für Reinigungsroboter', $copy_html, $copy_text, $sender['name'] . ' <' . $sender['email'] . '>' );
 	}
 
 	if ( ! $post_id && ! $sent ) {

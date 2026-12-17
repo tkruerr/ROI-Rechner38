@@ -616,6 +616,21 @@
     return [["Geplanter Start", $("lf-start").value || "–"], ["Standorte", $("lf-sites").value || "–"],
       ["Ziele", goals.join(", ") || "–"], ["Aufmerksam geworden über", $("lf-source").value || "–"]];
   }
+  // Für die HTML-Mail: Kennzahlen und Abschnitte getrennt übergeben (Gestaltung macht der Server)
+  function mailKpis(x) {
+    return { save: eur.format(x.save), year: eur.format(x.save * 12), termLabel: x.buy ? "In 5 Jahren" : "In " + x.fin.months + " Monaten",
+      term: eur.format(x.termSave), paybackLabel: x.buy ? "Amortisiert nach" : "Wirtschaftlich ab", payback: $("o-payback").textContent, free: num.format(x.freeHours) + " Std.",
+      robot: x.o.count + " × " + x.robot.name, fin: x.fin.name, negative: x.save < 0 };
+  }
+  function mailSections(x) {
+    var l = summaryLines(x);
+    return [
+      { title: "Ihre Reinigung", rows: l.slice(0, 6) },
+      { title: "Roboter & Finanzierung", rows: l.slice(6, 9) },
+      { title: "Kosten pro Monat", rows: l.slice(9, 11).concat([l[11]]) },
+      { title: "Ihr Projekt", rows: projectLines() }
+    ];
+  }
   function mailtoHref(x, extra) {
     return "mailto:" + CONTACT + "?subject=" + encodeURIComponent("Anfrage Reinigungsroboter: " + x.robot.name) +
       "&body=" + encodeURIComponent("Guten Tag,\n\nich interessiere mich für eine Beratung zu folgender Berechnung:\n\n" +
@@ -636,7 +651,8 @@
     if (!form.reportValidity()) return;
     var data = { company: $("lf-company").value, name: $("lf-name").value, email: $("lf-email").value, phone: $("lf-phone").value,
       message: $("lf-message").value, copy: $("lf-copy").checked, consent: $("lf-consent").checked, website: $("lf-website").value,
-      elapsed: Date.now() - openedAt, summary: summaryLines(last).concat(projectLines()), link: shareUrl() };
+      elapsed: Date.now() - openedAt, summary: summaryLines(last).concat(projectLines()), link: shareUrl(),
+      kpis: mailKpis(last), sections: mailSections(last) };
     if (!CFG.rest) { location.href = mailtoHref(last, "Firma: " + data.company + "\nAnsprechpartner: " + data.name + "\nTelefon: " + data.phone + "\n"); return; }
     btn.disabled = true; status.className = "lead-status"; status.textContent = "Wird gesendet …";
     fetch(CFG.rest + "lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
