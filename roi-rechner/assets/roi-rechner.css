@@ -407,3 +407,153 @@ a.rl-contact-card:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgb
 }
 .rl-footer .rl-copy { border-top:0; background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)) no-repeat 24px 0 / calc(100% - 48px) 1px; }
 @media (max-width:600px) { .rl-footer .rl-copy { background-position:14px 0; background-size:calc(100% - 28px) 1px; } }
+
+/* ===================== Funktionen v1.4.0 ===================== */
+#roi-calc [hidden] { display:none !important; }
+#roi-calc .result .costs .stat:has(+ .stat.total) { border-bottom:0; }
+#roi-calc .row .stepper { flex:none; }
+#roi-calc select.perday { width:auto; flex:1; min-width:0; }
+#roi-calc .hint#o-freq { margin-top:6px; }
+
+/* Modell-Empfehlung */
+#roi-calc .reco { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:0 0 20px; padding:14px 16px; border-radius:12px;
+  background:#eef7f8; border:1px solid #cfe7ea; }
+#roi-calc .reco p { margin:0; flex:1 1 220px; font-size:.93rem; color:#3f4a5a; }
+#roi-calc .reco p::before { content:"Empfehlung: "; font-weight:600; color:var(--navy); }
+#roi-calc .reco-btn { flex:none; height:38px; padding:0 18px; border-radius:500px; border:1px solid var(--navy); background:#fff; color:var(--navy);
+  font:500 13px/1 var(--head); letter-spacing:.5px; cursor:pointer; text-transform:none; }
+#roi-calc .reco-btn:hover { background:var(--navy); color:#fff; }
+#roi-calc .buy-opts { padding:16px 16px 2px; margin:-4px 0 18px; border-left:3px solid var(--teal); background:var(--muted-bg); border-radius:0 10px 10px 0; }
+
+/* Freie Stunden */
+#roi-calc .free { margin-top:18px; padding:16px 18px; border-radius:12px; background:rgba(109,196,205,.14); border:1px solid rgba(109,196,205,.35); }
+#roi-calc .free-label { font:600 13px/1.2 var(--head); letter-spacing:1px; text-transform:uppercase; color:var(--teal-soft); }
+#roi-calc .free-big { font:500 1.7rem/1.2 var(--head); color:#fff; margin:6px 0 2px; font-variant-numeric:tabular-nums; }
+#roi-calc .free-hint { font-size:.88rem; color:rgba(255,255,255,.82); }
+#roi-calc .save-card .stat b { white-space:normal; text-align:right; }
+#roi-calc .warn { display:flex; flex-direction:column; gap:6px; border-radius:10px; margin:12px 0 14px; }
+
+/* Diagramm */
+#roi-calc .chart { max-width:860px; margin:32px 0 0; padding:22px 22px 14px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); }
+#roi-calc .chart-title { font:600 13px/1.2 var(--head); letter-spacing:1px; text-transform:uppercase; color:var(--teal-soft); }
+#roi-calc .chart-legend { display:flex; gap:18px; margin:10px 0 4px; font-size:.88rem; color:rgba(255,255,255,.85); }
+#roi-calc .chart-legend span::before { content:""; display:inline-block; width:18px; height:0; margin-right:8px; vertical-align:middle; border-top:2px solid; }
+#roi-calc .lg-today::before { border-color:#e8eef5 !important; border-top-style:dashed !important; }
+#roi-calc .lg-robot::before { border-color:var(--teal-soft) !important; border-top-width:3px !important; }
+#roi-calc .chart-box { position:relative; }
+#roi-calc #chart-svg { display:block; width:100%; height:auto; overflow:visible; touch-action:pan-y; }
+#roi-calc #chart-svg .grid { stroke:rgba(255,255,255,.14); stroke-width:1; }
+#roi-calc #chart-svg .axis { fill:rgba(255,255,255,.72); font:11px var(--body); }
+#roi-calc #chart-svg .l-today { fill:none; stroke:#e8eef5; stroke-width:2; stroke-dasharray:6 5; }
+#roi-calc #chart-svg .l-robot { fill:none; stroke:var(--teal-soft); stroke-width:3; stroke-linejoin:round; }
+#roi-calc #chart-svg .end-label { fill:#e8eef5; font:500 12px var(--head); }
+#roi-calc #chart-svg .end-label.robot { fill:var(--teal-soft); }
+#roi-calc #chart-svg .be { stroke:rgba(255,255,255,.45); stroke-dasharray:2 4; }
+#roi-calc #chart-svg .be-label { fill:#fff; font:500 11px var(--head); }
+#roi-calc #chart-svg .hover-line { stroke:rgba(255,255,255,.5); }
+#roi-calc #chart-svg .hover-dot { fill:#e8eef5; stroke:var(--navy); stroke-width:2; }
+#roi-calc #chart-svg .hover-dot.robot { fill:var(--teal-soft); }
+#roi-calc #chart-svg .hit { fill:transparent; cursor:crosshair; }
+#roi-calc .chart-tip { position:absolute; top:0; pointer-events:none; display:flex; flex-direction:column; gap:2px; padding:8px 12px; border-radius:8px;
+  background:#fff; color:#3f4a5a; font-size:.85rem; box-shadow:0 6px 20px rgba(0,0,0,.25); white-space:nowrap; font-variant-numeric:tabular-nums; }
+#roi-calc .chart-tip b { color:var(--navy); }
+#roi-calc .chart-caption { margin:8px 0 6px; font-size:.92rem; color:rgba(255,255,255,.88); }
+#roi-calc .chart-data summary { cursor:pointer; font-size:.88rem; color:var(--teal-soft); padding:4px 0; }
+#roi-calc .chart-data table, #roi-calc .compare table { width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; margin:8px 0; }
+#roi-calc .chart-data th, #roi-calc .chart-data td, #roi-calc .compare th, #roi-calc .compare td { padding:8px 10px; text-align:right;
+  border-bottom:1px solid rgba(255,255,255,.16); color:rgba(255,255,255,.9); }
+#roi-calc .chart-data th:first-child, #roi-calc .chart-data td:first-child, #roi-calc .compare th[scope=row] { text-align:left; font-weight:400; color:rgba(255,255,255,.75); }
+#roi-calc .chart-data thead th, #roi-calc .compare thead th { font-weight:600; color:#fff; }
+
+/* Szenarienvergleich */
+#roi-calc .compare { margin-top:24px; padding:20px 22px 10px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); }
+#roi-calc .compare-scroll { overflow-x:auto; }
+#roi-calc .compare td, #roi-calc .compare thead th { min-width:150px; vertical-align:top; }
+#roi-calc .compare .cur { background:rgba(109,196,205,.12); }
+#roi-calc .compare td b { color:var(--teal-soft); font-weight:600; }
+#roi-calc .compare small { color:rgba(255,255,255,.65); }
+#roi-calc .compare .x { margin-left:6px; width:24px; height:24px; padding:0; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:transparent;
+  color:#fff; font:400 14px/1 var(--head); cursor:pointer; vertical-align:middle; }
+#roi-calc .compare .x:hover { background:rgba(255,255,255,.15); }
+
+/* Aktionen */
+#roi-calc .btn { white-space:nowrap; }
+#roi-calc button.btn { font:400 14px/1 var(--head); letter-spacing:1px; text-transform:uppercase; }
+#roi-calc .btn.link { background:transparent; color:#fff; border:0; padding:0 8px; text-decoration:underline; text-underline-offset:4px; height:48px; }
+#roi-calc .btn.link:hover { color:var(--teal-soft); }
+#roi-calc .share-status { margin:10px 0 0; min-height:1px; font-size:.9rem; color:rgba(255,255,255,.88); display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+#roi-calc .share-status:not(:has(:not(:empty))) { margin:0; }
+#roi-calc #share-url { flex:1 1 280px; height:38px; padding:0 10px; border:1px solid rgba(255,255,255,.4); border-radius:8px; background:rgba(255,255,255,.1); color:#fff; font:400 .88rem var(--body); }
+
+/* Anfrageformular */
+#roi-calc .lead { margin-top:24px; padding:26px 26px 20px; border-radius:14px; background:#fff; color:#4b5566; scroll-margin-top:100px; }
+#roi-calc .lead-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+#roi-calc .lead h3 { margin:0; font:500 1.3rem/1.3 var(--head); color:var(--navy); }
+#roi-calc .lead-close { width:36px; height:36px; padding:0; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--navy); font:400 20px/1 var(--head); cursor:pointer; }
+#roi-calc .lead-intro { margin:6px 0 18px; font-size:.93rem; }
+#roi-calc .lead-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 18px; }
+#roi-calc .lead-grid label { margin:0; font-size:.9rem; }
+#roi-calc .lead-grid .wide { grid-column:1 / -1; }
+#roi-calc .lead-grid input, #roi-calc .lead-grid textarea { display:block; width:100%; margin-top:6px; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
+  font:400 1rem/1.3 var(--body); color:#3f4a5a; background:#fff; height:auto; }
+#roi-calc .lead-grid input:focus, #roi-calc .lead-grid textarea:focus { border-color:var(--navy); outline:none; box-shadow:0 0 0 3px rgba(0,81,134,.15); }
+#roi-calc .lead-grid input:user-invalid { border-color:#c0392b; }
+#roi-calc .lead .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+#roi-calc .lead .check { display:flex; gap:10px; align-items:flex-start; margin:14px 0 0; font-weight:400; font-size:.9rem; line-height:1.45; color:#4b5566; }
+#roi-calc .lead .check input { flex:none; width:18px; height:18px; margin-top:2px; accent-color:var(--navy); }
+#roi-calc .lead .check a { color:var(--navy); }
+#roi-calc .lead form .btn { margin-top:18px; }
+#roi-calc .lead :focus-visible { outline-color:var(--navy); }
+#roi-calc .lead-status { margin:12px 0 0; font-size:.95rem; }
+#roi-calc .lead-status:empty { display:none; }
+#roi-calc .lead-status.ok { padding:14px 16px; border-radius:10px; background:#e9f7ef; color:#1e6b3a; }
+#roi-calc .lead-status.err { padding:14px 16px; border-radius:10px; background:#fdecea; color:#8a2318; }
+#roi-calc .lead-status a { color:inherit; font-weight:600; }
+
+@media (max-width:600px) {
+  #roi-calc .lead { padding:20px 16px 16px; }
+  #roi-calc .lead-grid { grid-template-columns:1fr; }
+  #roi-calc .chart { padding:16px 12px 10px; }
+  #roi-calc #chart-svg .axis { font-size:15px; }
+  #roi-calc #chart-svg .end-label { font-size:15px; }
+  #roi-calc .btn.link { width:100%; justify-content:center; }
+}
+
+/* PDF-Auswertung: nur beim Drucken sichtbar */
+#roi-calc .roi-print, .roi-print { display:none; }
+@media print {
+  /* Beim Klick auf „Auswertung als PDF“ hängt das Skript die Auswertung direkt an <body> und blendet alles andere aus */
+  html.roi-printing body > *:not(.roi-print) { display:none !important; }
+  html.roi-printing .roi-print { display:block !important; color:#3f4a5a; font:400 10.5pt/1.45 "Nunito Sans", system-ui, sans-serif; }
+  html.roi-printing body { background:#fff !important; margin:0 !important; padding:0 !important; }
+  @page { size:A4; margin:14mm; }
+  #roi-print .rp-head { display:flex; align-items:center; gap:18px; padding-bottom:10px; border-bottom:2px solid #5ebec8; }
+  #roi-print .rp-head img { height:40px; width:auto; }
+  #roi-print h1 { font:500 17pt/1.2 "Roboto", sans-serif; color:#005186; margin:0; }
+  #roi-print h2 { font:500 12pt/1.2 "Roboto", sans-serif; color:#005186; margin:0 0 6px; display:block; }
+  #roi-print .rp-head p { margin:2px 0 0; font-size:9pt; }
+  #roi-print .rp-hero { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:14px 0; }
+  #roi-print .rp-hero div { border:1px solid #dde0e7; border-radius:8px; padding:8px 10px; }
+  #roi-print .rp-hero span { display:block; font-size:8.5pt; text-transform:uppercase; letter-spacing:.5px; }
+  #roi-print .rp-hero b { font:500 13pt/1.3 "Roboto", sans-serif; color:#005186; }
+  #roi-print .rp-cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  #roi-print table { width:100%; border-collapse:collapse; font-size:9.5pt; }
+  #roi-print caption { text-align:left; font:500 11pt "Roboto", sans-serif; color:#005186; padding-bottom:4px; }
+  #roi-print td { padding:4px 0; border-bottom:1px solid #e6e9ef; vertical-align:top; }
+  #roi-print td + td { text-align:right; padding-left:8px; font-weight:600; }
+  #roi-print tr.sum td { border-top:1.5px solid #005186; color:#005186; }
+  #roi-print .rp-chart { margin-top:14px; break-inside:avoid; }
+  #roi-print .rp-chart svg { width:100%; height:auto; }
+  #roi-print .rp-chart .grid { stroke:#e2e6ec; }
+  #roi-print .rp-chart .axis { fill:#666677; font:11px sans-serif; }
+  #roi-print .rp-chart .l-today { fill:none; stroke:#8a94a6; stroke-width:2; stroke-dasharray:6 5; }
+  #roi-print .rp-chart .l-robot { fill:none; stroke:#005186; stroke-width:3; }
+  #roi-print .rp-chart .end-label { fill:#666677; font:500 12px sans-serif; }
+  #roi-print .rp-chart .end-label.robot { fill:#005186; }
+  #roi-print .rp-chart .be { stroke:#8a94a6; stroke-dasharray:2 4; }
+  #roi-print .rp-chart .be-label { fill:#005186; font:500 11px sans-serif; }
+  #roi-print .rp-chart .hover-line, #roi-print .rp-chart .hover-dot, #roi-print .rp-chart .hit { display:none; }
+  #roi-print .rp-chart p { margin:4px 0 0; font-size:9.5pt; }
+  #roi-print .rp-note { font-size:8.5pt; margin:12px 0 4px; }
+  #roi-print .rp-contact { font-weight:600; color:#005186; margin:0; }
+}

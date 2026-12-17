@@ -4,33 +4,49 @@
     <section class="panel">
       <h2><span class="num" aria-hidden="true">1</span>Ihre aktuelle Reinigung</h2>
       <div class="field">
+        <label for="preset">Branche <span class="hint">füllt typische Richtwerte vor, alles bleibt änderbar</span></label>
+        <select id="preset"></select>
+      </div>
+      <div class="field">
         <label for="area">Zu reinigende Fläche <span class="hint">Gesamtfläche, die regelmäßig gereinigt wird</span></label>
-        <div class="row"><input type="range" id="area-r" min="100" max="20000" step="50"><input type="number" id="area" min="0" step="50"><span class="unit">m²</span></div>
+        <div class="row"><input type="range" id="area-r" min="100" max="30000" step="50" aria-label="Fläche (Regler)"><input type="number" id="area" min="0" max="200000" step="50"><span class="unit">m²</span></div>
       </div>
       <div class="field">
-        <label for="freq">Reinigungen pro Monat <span class="hint">z. B. 21,7 = jeden Werktag</span></label>
-        <div class="row"><input type="range" id="freq-r" min="1" max="31" step="0.1"><input type="number" id="freq" min="0" step="0.1"><span class="unit">/Mon.</span></div>
+        <label for="floor">Bodenart</label>
+        <select id="floor"></select>
       </div>
       <div class="field">
-        <label for="perf">Manuelle Reinigungsleistung</label>
-        <div class="row"><input type="range" id="perf-r" min="50" max="1500" step="10"><input type="number" id="perf" min="50" step="10"><span class="unit">m²/h</span></div>
+        <label for="days">Reinigungstage pro Woche</label>
+        <div class="row">
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Weniger Tage">−</button><input type="number" id="days" min="1" max="7" step="1"><button type="button" data-step="1" aria-label="Mehr Tage">+</button></div>
+          <select id="perday" class="perday" aria-label="Reinigungen pro Tag"><option value="1">1× pro Tag</option><option value="2">2× pro Tag</option><option value="3">3× pro Tag</option></select>
+        </div>
+        <span class="hint" id="o-freq"></span>
+      </div>
+      <div class="field">
+        <label for="perf">Manuelle Reinigungsleistung <span class="hint">Fläche, die eine Kraft pro Stunde schafft</span></label>
+        <div class="row"><input type="range" id="perf-r" min="50" max="1500" step="10" aria-label="Reinigungsleistung (Regler)"><input type="number" id="perf" min="50" max="5000" step="10"><span class="unit">m²/h</span></div>
       </div>
       <div class="field">
         <label for="rate">Interner Stundensatz <span class="hint">inkl. Lohnnebenkosten</span></label>
-        <div class="row"><input type="range" id="rate-r" min="10" max="60" step="0.5"><input type="number" id="rate" min="0" step="0.5"><span class="unit">€/h</span></div>
+        <div class="row"><input type="range" id="rate-r" min="10" max="60" step="0.5" aria-label="Stundensatz (Regler)"><input type="number" id="rate" min="0" max="200" step="0.5"><span class="unit">€/h</span></div>
       </div>
       <div class="field">
         <label for="opex">Aktuelle Maschinen-/Betriebskosten pro Monat <span class="hint">Maschinen, Reinigungsmittel, Verschleiß, externe Dienstleister</span></label>
-        <div class="row"><input type="range" id="opex-r" min="0" max="5000" step="10"><input type="number" id="opex" min="0" step="10"><span class="unit">€</span></div>
+        <div class="row"><input type="range" id="opex-r" min="0" max="5000" step="10" aria-label="Betriebskosten (Regler)"><input type="number" id="opex" min="0" max="100000" step="10"><span class="unit">€</span></div>
       </div>
       <div class="field">
-        <label for="rest">Verbleibende Personal-/Betriebskosten mit Roboter pro Monat <span class="hint">Bedienung, Nachreinigung, Strom, Wasser, Chemie</span></label>
-        <div class="row"><input type="range" id="rest-r" min="0" max="5000" step="10"><input type="number" id="rest" min="0" step="10"><span class="unit">€</span></div>
+        <label for="window">Verfügbares Zeitfenster pro Reinigung <span class="hint">z. B. nachts oder außerhalb der Öffnungszeiten</span></label>
+        <div class="row"><input type="range" id="window-r" min="1" max="24" step="0.5" aria-label="Zeitfenster (Regler)"><input type="number" id="window" min="1" max="24" step="0.5"><span class="unit">Std.</span></div>
       </div>
     </section>
 
     <section class="panel panel-robot">
       <h2><span class="num" aria-hidden="true">2</span>Roboter &amp; Finanzierung</h2>
+      <div class="reco" id="reco" hidden>
+        <p id="reco-text"></p>
+        <button type="button" class="reco-btn" id="reco-apply">Empfehlung übernehmen</button>
+      </div>
       <div class="field">
         <label for="robot">Reinigungsroboter</label>
         <select id="robot"></select>
@@ -38,7 +54,7 @@
       </div>
       <div class="field">
         <label for="count">Anzahl Roboter</label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Weniger">−</button><input type="number" id="count" min="1" max="50" step="1"><button type="button" data-step="1" aria-label="Mehr">+</button></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Weniger Roboter">−</button><input type="number" id="count" min="1" max="50" step="1"><button type="button" data-step="1" aria-label="Mehr Roboter">+</button></div>
       </div>
       <div class="field">
         <label for="station">Service-Station</label>
@@ -48,6 +64,24 @@
         <label for="fin">Finanzierungsart</label>
         <select id="fin"></select>
       </div>
+      <div class="buy-opts" id="buy-opts" hidden>
+        <div class="field">
+          <label for="zins">Kalkulationszins <span class="hint">Finanzierungs- oder Opportunitätskosten pro Jahr</span></label>
+          <div class="row"><input type="range" id="zins-r" min="0" max="12" step="0.5" aria-label="Zins (Regler)"><input type="number" id="zins" min="0" max="20" step="0.5"><span class="unit">%</span></div>
+        </div>
+        <div class="field">
+          <label for="rv">Restwert nach 5 Jahren <span class="hint">vom Kaufpreis</span></label>
+          <div class="row"><input type="range" id="rv-r" min="0" max="40" step="1" aria-label="Restwert (Regler)"><input type="number" id="rv" min="0" max="80" step="1"><span class="unit">%</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="auto">Anteil, den der Roboter übernimmt <span class="hint">Rest bleibt Handarbeit: Ecken, Treppen, Nachreinigung</span></label>
+        <div class="row"><input type="range" id="auto-r" min="0" max="100" step="5" aria-label="Anteil Roboter (Regler)"><input type="number" id="auto" min="0" max="100" step="5"><span class="unit">%</span></div>
+      </div>
+      <div class="field">
+        <label for="rest">Weitere laufende Kosten mit Roboter pro Monat <span class="hint">Reinigungsmittel, verbleibende Maschinen, Dienstleister</span></label>
+        <div class="row"><input type="range" id="rest-r" min="0" max="5000" step="10" aria-label="Weitere Kosten (Regler)"><input type="number" id="rest" min="0" max="100000" step="10"><span class="unit">€</span></div>
+      </div>
       <div class="summary">
       <div class="summary-title">Ihre aktuelle Situation</div>
       <div class="stat"><span>Aktuelle Reinigungsstunden pro Monat</span><b id="o-hours"></b></div>
@@ -56,33 +90,85 @@
     </section>
   </div>
 
-  <section class="result">
+  <section class="result" aria-live="polite">
     <h2><span class="num" aria-hidden="true">3</span>Ihr Ergebnis</h2>
     <div class="grid">
       <div class="costs">
         <div class="costs-title">Neue monatliche Kosten</div>
-        <div class="stat"><span>Finanzierung Roboter / Monat</span><b id="o-fin"></b></div>
+        <div class="stat"><span id="l-fin">Leasingrate Roboter / Monat</span><b id="o-fin"></b></div>
         <div class="stat"><span>Service-Station / Monat</span><b id="o-station"></b></div>
         <div class="stat"><span>Wartungsvertrag / Monat</span><b id="o-maint"></b></div>
-        <div class="stat"><span>Verbleibende Kosten / Monat</span><b id="o-rest"></b></div>
+        <div class="stat"><span>Strom und Verschleiß / Monat</span><b id="o-run"></b></div>
+        <div class="stat"><span id="l-manual">Restliche Handreinigung / Monat</span><b id="o-manual"></b></div>
+        <div class="stat"><span>Weitere laufende Kosten / Monat</span><b id="o-rest"></b></div>
         <div class="stat total"><span>Neue Kosten / Monat</span><b id="o-new"></b></div>
+        <div class="free">
+          <div class="free-label">Frei gewordene Personalstunden</div>
+          <div class="free-big" id="o-free"></div>
+          <div class="free-hint" id="o-free-hint"></div>
+        </div>
       </div>
       <div class="save-card">
         <div class="save-label">Ersparnis pro Monat</div>
         <div class="big" id="o-save"></div>
         <div class="stat"><span>Ersparnis pro Jahr</span><b id="o-year"></b></div>
+        <div class="stat"><span id="l-term">Ersparnis über die Laufzeit</span><b id="o-term"></b></div>
         <div class="stat"><span>Relative Ersparnis</span><b id="o-pct"></b></div>
-        <div class="stat"><span>Amortisation der Investition</span><b id="o-payback"></b></div>
+        <div class="stat"><span id="l-payback">Amortisation</span><b id="o-payback"></b></div>
+        <div class="stat"><span>Roboter-Laufzeit pro Reinigung</span><b id="o-runtime"></b></div>
         <div class="stat"><span>Empfohlene Fläche (Richtwert)</span><b id="o-cap"></b></div>
-        <p class="warn" id="o-warn" hidden></p>
+        <div class="warn" id="o-warn" hidden></div>
       </div>
     </div>
-    <p class="note">Neue Kosten = Finanzierung + Service-Station + Wartung + verbleibende Kosten. Ersparnis = aktuelle Reinigungskosten − neue Kosten.
+
+    <figure class="chart">
+      <figcaption class="chart-title">Kostenverlauf: heute und mit Roboter</figcaption>
+      <div class="chart-legend" aria-hidden="true"><span class="lg-today">Heute</span><span class="lg-robot">Mit Roboter</span></div>
+      <div class="chart-box">
+        <svg id="chart-svg" role="img" aria-labelledby="chart-caption" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="chart-tip" id="chart-tip" hidden></div>
+      </div>
+      <p class="chart-caption" id="chart-caption"></p>
+      <details class="chart-data"><summary>Werte als Tabelle</summary><table id="chart-table"></table></details>
+    </figure>
+
+    <div class="compare" id="compare" hidden>
+      <div class="costs-title">Szenarien im Vergleich</div>
+      <div class="compare-scroll"><table id="compare-table"></table></div>
+    </div>
+
+    <p class="note">Neue Kosten = Finanzierung + Service-Station + Wartung + Strom/Verschleiß + restliche Handreinigung + weitere Kosten. Ersparnis = aktuelle Reinigungskosten − neue Kosten.
       Unverbindliche Beispielkalkulation; tatsächliche Einsparungen hängen von Fläche, Einsatzzeiten, Reinigungsprozess und Standort ab.</p>
     <div class="actions">
-    <a class="btn primary" id="cta" href="mailto:t.krueger@reese-gmbh.de?subject=Anfrage%20Reinigungsroboter">Jetzt Angebot anfragen</a>
-    <span class="cta-note">oder per E-Mail an t.krueger@reese-gmbh.de</span>
+      <a class="btn primary" id="cta" href="#lead">Jetzt Angebot anfragen</a>
+      <button type="button" class="btn secondary" id="btn-pdf">Auswertung als PDF</button>
+      <button type="button" class="btn secondary" id="btn-compare">Szenario merken &amp; vergleichen</button>
+      <button type="button" class="btn link" id="btn-share">Link teilen</button>
+    </div>
+    <p class="share-status" aria-live="polite"><span id="share-status"></span> <input type="text" id="share-url" readonly hidden aria-label="Link zur Berechnung"></p>
+
+    <div class="lead" id="lead" hidden>
+      <div class="lead-head">
+        <h3>Unverbindliches Angebot anfragen</h3>
+        <button type="button" class="lead-close" id="lead-close" aria-label="Formular schließen">×</button>
+      </div>
+      <p class="lead-intro">Ihre Berechnung wird automatisch mitgeschickt. Wir melden uns in der Regel innerhalb eines Werktags.</p>
+      <form id="lead-form" novalidate>
+        <div class="lead-grid">
+          <label>Firma *<input type="text" id="lf-company" required maxlength="120" autocomplete="organization"></label>
+          <label>Ansprechpartner *<input type="text" id="lf-name" required maxlength="120" autocomplete="name"></label>
+          <label>E-Mail *<input type="email" id="lf-email" required maxlength="160" autocomplete="email"></label>
+          <label>Telefon<input type="tel" id="lf-phone" maxlength="40" autocomplete="tel"></label>
+          <label class="wide">Nachricht<textarea id="lf-message" rows="3" maxlength="2000" placeholder="z. B. Standort, gewünschter Vorführtermin, Fragen"></textarea></label>
+          <label class="hp" aria-hidden="true">Website<input type="text" id="lf-website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="lf-copy" checked> Auswertung zusätzlich an meine E-Mail-Adresse senden</label>
+        <label class="check"><input type="checkbox" id="lf-consent" required> Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert und verwendet werden. Details in der <a href="{{privacy}}" target="_blank" rel="noopener">Datenschutzerklärung</a>. *</label>
+        <button type="submit" class="btn primary">Anfrage senden</button>
+      </form>
+      <p class="lead-status" id="lead-status" aria-live="polite"></p>
     </div>
   </section>
 
+  <div id="roi-print" class="roi-print" data-logo="{{assets}}reese_logo.svg" aria-hidden="true"></div>
 </div>

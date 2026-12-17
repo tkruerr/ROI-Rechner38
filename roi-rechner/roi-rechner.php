@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ROI-Rechner Reinigungsroboter
  * Description:       Interaktiver ROI-Rechner für Reinigungsroboter. Einbinden per Shortcode [roi_rechner] auf einer beliebigen Seite oder in einem Beitrag.
- * Version:           1.3.1
+ * Version:           1.4.0
  * Requires at least: 5.0
  * Requires PHP:      7.0
  * Author:            Roboter38
@@ -15,7 +15,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ROI_RECHNER_VERSION', '1.3.1' );
+define( 'ROI_RECHNER_VERSION', '1.4.0' );
+
+// Anfrageformular, Anfragen im Adminbereich und anonyme Nutzungsstatistik
+require_once __DIR__ . '/includes/anfragen.php';
 
 /**
  * CSS und JS registrieren. Geladen werden sie nur auf Seiten, die den Shortcode enthalten.
@@ -39,6 +42,14 @@ add_action( 'wp_enqueue_scripts', 'roi_rechner_register_assets' );
 function roi_rechner_shortcode() {
 	wp_enqueue_style( 'roi-rechner' );
 	wp_enqueue_script( 'roi-rechner' );
+	wp_localize_script(
+		'roi-rechner',
+		'ROI_RECHNER',
+		array(
+			'rest'    => esc_url_raw( rest_url( 'roi-rechner/v1/' ) ),
+			'contact' => roi_rechner_contact_email(),
+		)
+	);
 
 	$file = plugin_dir_path( __FILE__ ) . 'templates/rechner.html';
 	if ( ! is_readable( $file ) ) {
@@ -46,7 +57,8 @@ function roi_rechner_shortcode() {
 	}
 	// Platzhalter {{assets}} im Template durch die URL des Assets-Ordners ersetzen (für die Logos).
 	$assets = esc_url( plugin_dir_url( __FILE__ ) . 'assets/' );
-	return str_replace( '{{assets}}', $assets, file_get_contents( $file ) );
+	$privacy = esc_url( home_url( '/datenschutz/' ) );
+	return str_replace( array( '{{assets}}', '{{privacy}}' ), array( $assets, $privacy ), file_get_contents( $file ) );
 }
 add_shortcode( 'roi_rechner', 'roi_rechner_shortcode' );
 

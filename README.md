@@ -24,11 +24,23 @@ Alle Produkte, Preise, Service-Stationen, Leasing-Sätze und die Kontakt-E-Mail 
 daher dort nur UVP-Preise eintragen. Nach einer Änderung die Version in `roi-rechner.php`
 (`Version:` und `ROI_RECHNER_VERSION`) erhöhen, damit Browser die neue Datei laden.
 
+## Funktionen (ab 1.4.0)
+
+- Branchen-Voreinstellungen, Bodenart, Reinigungstage pro Woche
+- Anteil, den der Roboter übernimmt; restliche Handreinigung wird automatisch eingerechnet
+- Prüfung, ob die Roboter die Fläche im Zeitfenster schaffen, und Modell-Empfehlung
+- Kauf mit Kalkulationszins und Restwert, Leasing mit „wirtschaftlich ab“
+- Diagramm der kumulierten Kosten, Szenarienvergleich, PDF-Auswertung (Druckdialog), teilbarer Link
+- Anfrageformular: Anfragen landen im Adminbereich unter **ROI-Anfragen** und per E-Mail beim Vertrieb
+  (Empfänger per Filter `roi_rechner_contact_email` änderbar). Kommt keine Mail an, steht die Anfrage trotzdem dort.
+- Anonyme Nutzungsstatistik ohne Cookies unter **ROI-Anfragen → Statistik**
+
 ## Aufbau
 
 ```
 roi-rechner/
   roi-rechner.php          Plugin-Datei, registriert den Shortcode [roi_rechner]
+  includes/anfragen.php    Anfrageformular (REST), ROI-Anfragen im Admin, anonyme Statistik
   templates/rechner.html   HTML des Rechners
   assets/roi-rechner.css   Styles (alles unter #roi-calc gekapselt)
   assets/roi-rechner.js    Rechenlogik und Konfiguration
