@@ -54,7 +54,7 @@ include __DIR__ . '/parts/header.php';
         <div class="rl-side-card rl-side-contact">
           <b>Fragen? Wir helfen gern.</b>
           <p>REESE GmbH<br>Dieselstraße 6<br>38122 Braunschweig</p>
-          <p><a href="tel:+49531289289">0531 289289</a><br><a href="mailto:info@reese-gmbh.de">info@reese-gmbh.de</a></p>
+          <p><a href="tel:+49531289289">+49 531 289289</a><br><a href="mailto:info@reese-gmbh.de">info@reese-gmbh.de</a></p>
           <a class="rl-btn rl-btn-teal" href="<?php echo esc_url( roi_rechner_calc_url() . '#rechner' ); ?>">Zum ROI-Rechner</a>
         </div>
       </aside>

@@ -16,7 +16,7 @@ include __DIR__ . '/parts/header.php';
         <p>Berechnen Sie in zwei Minuten Ihre monatliche Ersparnis, die Amortisation und die passende Finanzierung. Unverbindlich und sofort.</p>
         <div class="rl-hero-btns">
           <a class="rl-btn rl-btn-teal" href="#rechner">Jetzt berechnen</a>
-          <a class="rl-btn rl-btn-ghost" href="tel:+49531289289">Beratung: 0531 289289</a>
+          <a class="rl-btn rl-btn-ghost" href="tel:+49531289289">Beratung: +49 531 289289</a>
         </div>
       </div>
       <div class="rl-hero-card">

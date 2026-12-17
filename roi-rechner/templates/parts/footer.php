@@ -18,7 +18,7 @@ $roi_landing = ! empty( $roi_is_landing );
       <div class="rl-contact-grid">
         <a class="rl-contact-card" href="tel:+49531289289">
           <span class="rl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
-          <b>Anrufen</b><span>0531 289289</span>
+          <b>Anrufen</b><span>+49 531 289289</span>
         </a>
         <a class="rl-contact-card" href="mailto:t.krueger@reese-gmbh.de?subject=Anfrage%20Reinigungsroboter">
           <span class="rl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></span>
@@ -36,8 +36,13 @@ $roi_landing = ! empty( $roi_is_landing );
   <footer class="rl-footer"<?php echo $roi_landing ? '' : ' id="kontakt"'; ?>>
     <div class="rl-wrap rl-footer-in">
       <div>
-        <img src="<?php echo esc_url( $roi_assets . 'reese_logo_white.svg' ); ?>" alt="Reese GmbH" width="130" height="35">
+        <img src="<?php echo esc_url( $roi_assets . 'reese_logo_white.svg?ver=' . ROI_RECHNER_VERSION ); ?>" alt="Reese GmbH" width="130" height="35">
         <p>Ihr Partner in Braunschweig für Büro, Digitalisierung und Reinigungsrobotik.</p>
+        <ul class="rl-social" aria-label="Reese in sozialen Netzwerken">
+          <li><a href="https://www.facebook.com/reesebs/" target="_blank" rel="noopener noreferrer" aria-label="Reese auf Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/></svg></a></li>
+          <li><a href="https://www.xing.com/pages/reesegmbh" target="_blank" rel="noopener noreferrer" aria-label="Reese auf XING"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 7.2h2.9l1.8 3.1-2.5 4.4H4.5l2.5-4.4zM15.6 3h3l-5.4 9.6 3.5 6.4h-3l-3.5-6.4z"/></svg></a></li>
+          <li><a href="https://www.youtube.com/channel/UCRt_0wmC40F_rZbNJ-tWx8A" target="_blank" rel="noopener noreferrer" aria-label="Reese auf YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></a></li>
+        </ul>
       </div>
       <div>
         <b>Reese GmbH</b>
@@ -45,7 +50,7 @@ $roi_landing = ! empty( $roi_is_landing );
       </div>
       <div>
         <b>Kontakt</b>
-        <p><a href="tel:+49531289289">Telefon 0531 289289</a><br><a href="mailto:info@reese-gmbh.de">info@reese-gmbh.de</a></p>
+        <p><a href="tel:+49531289289">Telefon +49 531 289289</a><br><a href="mailto:info@reese-gmbh.de">info@reese-gmbh.de</a></p>
       </div>
       <div>
         <b>Rechtliches</b>
