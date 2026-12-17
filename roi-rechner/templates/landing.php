@@ -107,7 +107,7 @@ $roi_assets = plugin_dir_url( dirname( __FILE__ ) ) . 'assets/';
       </div>
       <div>
         <b>Rechtliches</b>
-        <p><a href="https://www.reese-gmbh.de/impressum/">Impressum</a><br><a href="https://www.reese-gmbh.de/datenschutz/">Datenschutz</a></p>
+        <p><a href="<?php echo esc_url( home_url( '/impressum/' ) ); ?>">Impressum</a><br><a href="<?php echo esc_url( home_url( '/datenschutz/' ) ); ?>">Datenschutz</a></p>
       </div>
     </div>
     <div class="rl-wrap rl-copy">© <?php echo esc_html( gmdate( 'Y' ) ); ?> Reese GmbH Braunschweig</div>
