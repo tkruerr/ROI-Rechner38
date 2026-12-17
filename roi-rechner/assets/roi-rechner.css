@@ -408,6 +408,17 @@ a.rl-contact-card:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgb
 .rl-footer .rl-copy { border-top:0; background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)) no-repeat 24px 0 / calc(100% - 48px) 1px; }
 @media (max-width:600px) { .rl-footer .rl-copy { background-position:14px 0; background-size:calc(100% - 28px) 1px; } }
 
+/* Feinschliff v1.3.2 – nach Live-Durchsicht */
+#roi-calc .panel-robot .summary { gap:14px; padding:20px; }
+#roi-calc .panel-robot .summary .stat { padding:20px; gap:6px; }
+#roi-calc .panel-robot .summary .stat b { font-size:1.9rem; }
+#roi-calc .panel-robot .summary .stat span { font-size:.92rem; color:#4b5566; }
+.rl-footer p { line-height:1.65; }
+.rl-footer-in > div:first-child p { max-width:32ch; }
+.rl-footer b { margin-bottom:10px; }
+.rl-contact-head { display:block; }
+.rl-contact-head p { margin-top:8px; }
+
 /* ===================== Funktionen v1.4.0 ===================== */
 #roi-calc [hidden] { display:none !important; }
 #roi-calc .result .costs .stat:has(+ .stat.total) { border-bottom:0; }
