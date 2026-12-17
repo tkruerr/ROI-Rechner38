@@ -11,7 +11,7 @@
   #roi-calc { --navy:#005186; --navy-deep:#003d66; --teal:#5ebec8; --teal-soft:#6dc4cd; --text:#666677; --line:#dde0e7; --muted-bg:#f5f6f8;
     --head:"Roboto", system-ui, sans-serif; --body:"Nunito Sans", system-ui, sans-serif;
     font-family:var(--body); font-weight:300; font-size:16px; color:var(--text); line-height:1.5;
-    max-width:1040px; margin:0 auto; padding:40px 20px; box-sizing:border-box; }
+    max-width:1040px; margin:0 auto; padding:0 20px 40px; box-sizing:border-box; }
   #roi-calc *, #roi-calc *::before, #roi-calc *::after { box-sizing:inherit; }
   #roi-calc ::selection { background:var(--teal-soft); color:#fff; }
   #roi-calc h1, #roi-calc h2 { font-family:var(--head); font-weight:300; color:var(--navy); text-wrap:balance; }
@@ -19,10 +19,38 @@
   #roi-calc h2 { font-size:1.5rem; line-height:1.3; margin:0 0 24px; }
   #roi-calc .lead { margin:0 0 36px; max-width:62ch; font-size:1.05rem; }
 
+  /* Kopf mit Reese-Logo, wie auf reese-gmbh.de: schmale blaue Linie oben, Logo mittig */
+  #roi-calc .brand { border-top:6px solid var(--navy); text-align:center; padding:26px 0 22px; border-bottom:1px solid var(--line); margin-bottom:0; background:#fff; }
+  #roi-calc .brand .logo { display:inline-block; width:200px; height:auto; max-width:60%; }
+
+  /* Hero: türkise Fläche mit weißer Karte (Reese-Startseite) */
+  #roi-calc .hero { background:var(--teal); padding:48px 40px; margin-bottom:32px;
+    display:flex; gap:32px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  #roi-calc .hero-card { flex:1 1 380px; background:#fff; max-width:600px; padding:32px 36px; box-shadow:0 4px 20px rgba(0,61,102,.12); }
+  #roi-calc .hero-steps { flex:0 1 300px; background:var(--navy); color:rgba(255,255,255,.85); padding:28px 30px; box-shadow:0 4px 20px rgba(0,61,102,.18); }
+  #roi-calc .hero-steps h2 { color:#fff; font-size:1.25rem; margin:0 0 14px; }
+  #roi-calc .hero-steps ol { margin:0; padding:0; list-style:none; counter-reset:s; }
+  #roi-calc .hero-steps li { counter-increment:s; display:flex; gap:12px; align-items:baseline; padding:7px 0; font-size:.95rem; }
+  #roi-calc .hero-steps li::before { content:counter(s); flex:none; width:24px; height:24px; border-radius:50%; background:var(--teal);
+    color:var(--navy-deep); font:500 13px/24px var(--head); text-align:center; }
+  #roi-calc .hero-card .lead { margin:0; }
+  #roi-calc .eyebrow { display:block; font:400 12px/1.2 var(--head); letter-spacing:1.5px; text-transform:uppercase; color:var(--teal); margin-bottom:10px; }
+
+  #roi-calc .cta-note { align-self:center; color:rgba(255,255,255,.85); font-size:.9rem; }
+
+  /* Fußzeile im Reese-Blau */
+  #roi-calc .brand-foot { display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:var(--navy-deep); color:rgba(255,255,255,.75);
+    padding:18px 32px; font-size:.85rem; }
+  #roi-calc .brand-foot img { width:120px; height:auto; }
+
+  /* Doppelten Seitentitel des Themes ausblenden (diese CSS-Datei lädt nur auf Seiten mit dem Rechner) */
+  body:has(#roi-calc) .wp-block-post-title, body:has(#roi-calc) .entry-header .entry-title { display:none; }
+
   #roi-calc .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
-  @media (max-width:760px) { #roi-calc .grid { grid-template-columns:minmax(0,1fr); } #roi-calc { padding:28px 16px; }
-    #roi-calc .panel, #roi-calc .result { padding:28px 18px; } #roi-calc input[type=number] { width:92px; } }
-  #roi-calc .panel { background:var(--muted-bg); padding:32px 28px; }
+  @media (max-width:760px) { #roi-calc .grid { grid-template-columns:minmax(0,1fr); } #roi-calc { padding:0 16px 28px; }
+    #roi-calc .panel, #roi-calc .result { padding:28px 18px; } #roi-calc .hero { padding:24px 16px; } #roi-calc .hero-card { padding:24px 20px; } #roi-calc input[type=number] { width:92px; } }
+  #roi-calc .panel { background:#fff; border:1px solid var(--line); border-top:3px solid var(--teal); padding:32px 28px;
+    box-shadow:0 2px 12px rgba(9,24,43,.06); }
 
   #roi-calc .field { margin-bottom:22px; }
   #roi-calc label { display:block; font-weight:600; color:#3f4a5a; font-size:.95rem; margin-bottom:6px; }
@@ -83,7 +111,8 @@
   #roi-calc .result :focus-visible { outline-color:#fff; }
 
   @media print {
-    #roi-calc .actions, #roi-calc input[type=range] { display:none; }
+    #roi-calc .actions, #roi-calc input[type=range], #roi-calc .brand-foot, #roi-calc .hero-steps { display:none; }
+    #roi-calc .hero { background:none; padding:0; } #roi-calc .hero-card { box-shadow:none; padding:0; }
     #roi-calc .grid { grid-template-columns:1fr 1fr; }
     #roi-calc .result { background:#fff; color:var(--text); border:2px solid var(--navy); }
     #roi-calc .result h2, #roi-calc .result .stat b, #roi-calc .save-label, #roi-calc .result .stat.total span { color:var(--navy); }
