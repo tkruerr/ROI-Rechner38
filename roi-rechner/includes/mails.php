@@ -213,3 +213,168 @@ function roi_rechner_mail_html( $a ) {
 	$h .= '</td></tr></table></td></tr></table></body></html>';
 	return $h;
 }
+
+/** Vertriebsdaten aus der Anfrage säubern. */
+function roi_rechner_clean_sales( $sd ) {
+	$out = array( 'grade' => 'B', 'score' => 0, 'offer' => array(), 'profile' => array(), 'hints' => array() );
+	if ( ! is_array( $sd ) ) {
+		return $out;
+	}
+	$out['grade']   = isset( $sd['grade'] ) && in_array( $sd['grade'], array( 'A', 'B', 'C' ), true ) ? $sd['grade'] : 'B';
+	$out['score']   = isset( $sd['score'] ) ? (int) $sd['score'] : 0;
+	$out['offer']   = roi_rechner_clean_rows( isset( $sd['offer'] ) ? $sd['offer'] : null );
+	$out['profile'] = roi_rechner_clean_rows( isset( $sd['profile'] ) ? $sd['profile'] : null, 14 );
+	if ( isset( $sd['hints'] ) && is_array( $sd['hints'] ) ) {
+		foreach ( array_slice( $sd['hints'], 0, 12 ) as $h ) {
+			$out['hints'][] = mb_substr( sanitize_text_field( $h ), 0, 300 );
+		}
+	}
+	return $out;
+}
+
+/**
+ * Interne Vertriebs-Mail: Lead-Bewertung, Schnellaktionen, Gesprächsaufhänger, Angebotsbasis, Steckbrief.
+ * $a: company, name, email, phone, message, kpis, sales, link, admin_link
+ */
+function roi_rechner_sales_mail_html( $a ) {
+	$navy = '#005186';
+	$deep = '#003d66';
+	$teal = '#5ebec8';
+	$text = '#4b5566';
+	$line = '#e3e7ee';
+	$font = "font-family:Roboto,'Segoe UI',Helvetica,Arial,sans-serif;";
+	$e    = 'esc_html';
+	$k    = $a['kpis'];
+	$sd   = $a['sales'];
+	$s    = roi_rechner_mail_sender();
+	$grades = array(
+		'A' => array( '#d9480f', 'A · heißer Lead', 'Kurzfristiger Bedarf und gute Wirtschaftlichkeit: heute noch anrufen.' ),
+		'B' => array( '#e09f00', 'B · warmer Lead', 'Interesse ist da: innerhalb von 1–2 Werktagen melden.' ),
+		'C' => array( '#7b8794', 'C · informiert sich', 'Eher Orientierung: Infos schicken und in 4–6 Wochen nachfassen.' ),
+	);
+	$g = $grades[ $sd['grade'] ];
+
+	// „Antworten“ mit fertiger Vorlage
+	$reply_subject = 'Ihre Anfrage zum Reinigungsroboter';
+	$reply_body    = 'Guten Tag ' . $a['name'] . ",\n\nvielen Dank für Ihre Anfrage über unseren ROI-Rechner. " .
+		( '' !== $k['save'] ? 'Mit Ihren Angaben ergibt sich eine Ersparnis von etwa ' . $k['save'] . " pro Monat.\n\n" : "\n\n" ) .
+		"Gern zeige ich Ihnen den Roboter bei Ihnen vor Ort. Passt Ihnen einer der folgenden Termine?\n- \n- \n\n" .
+		"Mit freundlichen Grüßen\nTim Krüger\nREESE GmbH\nTel. " . $s['phone'];
+	$mailto = 'mailto:' . rawurlencode( $a['email'] ) . '?subject=' . rawurlencode( $reply_subject ) . '&body=' . rawurlencode( $reply_body );
+	$tel    = $a['phone'] ? 'tel:' . preg_replace( '/[^0-9+]/', '', $a['phone'] ) : '';
+
+	$btn = function ( $href, $label, $primary ) use ( $teal, $deep, $navy, $font ) {
+		$bg = $primary ? $teal : '#ffffff';
+		$bd = $primary ? $teal : $navy;
+		$fg = $primary ? $deep : $navy;
+		return '<td style="padding:4px 8px 4px 0;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:500px;background:' . $bg . ';border:1px solid ' . $bd . ';">' .
+			'<a href="' . esc_attr( $href ) . '" style="display:inline-block;padding:10px 18px;font-size:13px;font-weight:700;color:' . $fg . ';text-decoration:none;' . $font . '">' . esc_html( $label ) . '</a></td></tr></table></td>';
+	};
+	$section = function ( $title, $inner ) use ( $navy ) {
+		return '<tr><td style="padding:22px 28px 0;"><div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:' . $navy . ';font-weight:700;margin-bottom:6px;">' . esc_html( $title ) . '</div>' . $inner . '</td></tr>';
+	};
+	$rows = function ( $list ) use ( $line, $text, $e ) {
+		$h = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">';
+		foreach ( $list as $r ) {
+			if ( '–' === $r[1] ) {
+				continue;
+			}
+			$h .= '<tr><td valign="top" style="padding:7px 12px 7px 0;border-bottom:1px solid ' . $line . ';font-size:13px;color:' . $text . ';width:38%;">' . $e( $r[0] ) . '</td>' .
+				'<td valign="top" style="padding:7px 0;border-bottom:1px solid ' . $line . ';font-size:14px;color:#1f2a3a;font-weight:600;">' . $e( $r[1] ) . '</td></tr>';
+		}
+		return $h . '</table>';
+	};
+
+	$h  = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Neuer Lead</title></head>';
+	$h .= '<body style="margin:0;padding:0;background:#eef2f6;">';
+	$h .= '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' . $e( $g[1] . ' · ' . $a['company'] . ' · ' . $k['save'] . ' / Monat' ) . '</div>';
+	$h .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f6;"><tr><td align="center" style="padding:20px 10px;">';
+	$h .= '<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background:#ffffff;border-radius:12px;overflow:hidden;' . $font . '">';
+
+	// Kopf
+	$h .= '<tr><td style="background:' . $deep . ';padding:18px 28px;">';
+	$h .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>';
+	$h .= '<td style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:' . $teal . ';font-weight:700;">Neuer Lead · ROI-Rechner</td>';
+	$h .= '<td align="right" style="font-size:12px;color:#c9d7e4;">' . $e( wp_date( 'd.m.Y, H:i' ) ) . ' Uhr</td></tr></table>';
+	$h .= '<div style="font-size:24px;line-height:1.25;font-weight:500;color:#ffffff;margin-top:8px;">' . $e( $a['company'] ) . '</div>';
+	$h .= '<div style="font-size:15px;color:#c9d7e4;margin-top:2px;">' . $e( $a['name'] ) . '</div>';
+	$h .= '</td></tr>';
+
+	// Lead-Bewertung + Kennzahlen
+	$h .= '<tr><td style="padding:20px 28px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ' . $line . ';border-left:6px solid ' . $g[0] . ';border-radius:10px;"><tr><td style="padding:14px 16px;">';
+	$h .= '<div style="font-size:18px;font-weight:700;color:' . $g[0] . ';">' . $e( $g[1] ) . '</div>';
+	$h .= '<div style="font-size:13px;color:' . $text . ';margin-top:2px;">' . $e( $g[2] ) . '</div>';
+	$h .= '</td></tr><tr><td style="padding:0 10px 12px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>';
+	$invest = '';
+	foreach ( $sd['offer'] as $r ) {
+		if ( 0 === strpos( $r[0], 'Investition' ) ) {
+			$invest = $r[1];
+		}
+	}
+	$start = '–';
+	foreach ( $sd['profile'] as $r ) {
+		if ( 'Geplanter Start' === $r[0] ) {
+			$start = $r[1];
+		}
+	}
+	foreach ( array( array( 'Ersparnis Kunde', $k['save'] . ' / Monat' ), array( 'Volumen (UVP netto)', $invest ? $invest : '–' ), array( 'Start', $start ) ) as $t ) {
+		$h .= '<td width="33%" valign="top" style="padding:0 6px;"><div style="font-size:11px;color:' . $text . ';">' . $e( $t[0] ) . '</div><div style="font-size:15px;font-weight:700;color:' . $navy . ';margin-top:2px;">' . $e( $t[1] ) . '</div></td>';
+	}
+	$h .= '</tr></table></td></tr></table></td></tr>';
+
+	// Schnellaktionen
+	$h .= '<tr><td style="padding:16px 28px 0;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>';
+	if ( $tel ) {
+		$h .= $btn( $tel, 'Anrufen: ' . $a['phone'], true );
+	}
+	$h .= $btn( $mailto, 'Antworten mit Vorlage', ! $tel );
+	$h .= '</tr></table><table role="presentation" cellpadding="0" cellspacing="0"><tr>';
+	if ( ! empty( $a['link'] ) ) {
+		$h .= $btn( $a['link'], 'Berechnung öffnen', false );
+	}
+	if ( ! empty( $a['admin_link'] ) ) {
+		$h .= $btn( $a['admin_link'], 'In WordPress', false );
+	}
+	$h .= '</tr></table></td></tr>';
+
+	// Kontakt + Nachricht
+	$contact = array(
+		array( 'Firma', $a['company'] ),
+		array( 'Ansprechpartner', $a['name'] ),
+		array( 'E-Mail', $a['email'] ),
+		array( 'Telefon', $a['phone'] ? $a['phone'] : 'nicht angegeben' ),
+	);
+	$inner = $rows( $contact );
+	if ( $a['message'] ) {
+		$inner .= '<div style="margin-top:10px;padding:12px 14px;background:#fff8e6;border-radius:8px;font-size:14px;line-height:1.5;color:#1f2a3a;"><b>Nachricht:</b><br>' . nl2br( $e( $a['message'] ) ) . '</div>';
+	}
+	$h .= $section( 'Kontakt', $inner );
+
+	// Gesprächsaufhänger
+	if ( $sd['hints'] ) {
+		$li = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">';
+		foreach ( $sd['hints'] as $hint ) {
+			$li .= '<tr><td valign="top" style="width:18px;padding:5px 0;color:' . $teal . ';font-size:16px;line-height:1.3;">▸</td><td style="padding:5px 0;font-size:14px;line-height:1.45;color:#1f2a3a;">' . $e( $hint ) . '</td></tr>';
+		}
+		$h .= $section( 'Gesprächsaufhänger & nächste Schritte', $li . '</table>' );
+	}
+
+	$h .= $section( 'Angebotsbasis', $rows( $sd['offer'] ) );
+	$h .= $section( 'Kunden-Steckbrief', $rows( $sd['profile'] ) );
+	$h .= $section(
+		'Wirtschaftlichkeit aus Kundensicht',
+		$rows(
+			array(
+				array( 'Ersparnis pro Monat', $k['save'] ),
+				array( 'Ersparnis pro Jahr', $k['year'] ),
+				array( $k['termLabel'], $k['term'] ),
+				array( $k['paybackLabel'], $k['payback'] ),
+				array( 'Freie Personalstunden', $k['free'] . ' / Monat' ),
+			)
+		)
+	);
+
+	$h .= '<tr><td style="padding:22px 28px 22px;font-size:12px;color:#8a94a6;">Automatisch erstellt vom ROI-Rechner auf ' . $e( wp_parse_url( home_url(), PHP_URL_HOST ) ) . '. Lead-Bewertung nach Zeitplan, Ersparnis, Vorführwunsch, Standorten und Telefonnummer (' . (int) $sd['score'] . ' Punkte). Antworten auf diese Mail gehen direkt an den Kunden.</td></tr>';
+	$h .= '</table></td></tr></table></body></html>';
+	return $h;
+}

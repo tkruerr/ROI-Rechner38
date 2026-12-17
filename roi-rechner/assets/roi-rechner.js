@@ -631,6 +631,53 @@
       { title: "Ihr Projekt", rows: projectLines() }
     ];
   }
+  // Für die interne Vertriebs-Mail: Angebotsbasis, Lead-Bewertung und Gesprächsaufhänger
+  function salesData(x) {
+    var o = x.o, rec = recommend(o), goals = projectLines()[2][1], start = $("lf-start").value, sites = $("lf-sites").value;
+    var warn = [].map.call($("o-warn").querySelectorAll("span"), function (sp) { return sp.textContent; });
+    // Lead-Bewertung (Punkte): Zeitplan, Ersparnis, Vorführwunsch, Standorte, Telefon
+    var pts = { "So bald wie möglich": 3, "In 1–3 Monaten": 3, "In 3–6 Monaten": 2, "In 6–12 Monaten": 1, "Später / erst informieren": 0 }[start];
+    var score = (pts == null ? 1 : pts) + (x.save > 1000 ? 2 : x.save > 300 ? 1 : 0) +
+      (goals.indexOf("Vorführung") >= 0 ? 2 : 0) + (sites === "2–5" ? 1 : sites === "6–20" || sites === "Mehr als 20" ? 2 : 0) +
+      ($("lf-phone").value.trim() ? 1 : 0);
+    var grade = score >= 6 ? "A" : score >= 3 ? "B" : "C";
+    var hints = [];
+    if (goals.indexOf("Vorführung") >= 0) hints.push("Wünscht eine Vorführung: Termin vor Ort vorschlagen.");
+    if (start === "So bald wie möglich" || start === "In 1–3 Monaten") hints.push("Kurzfristiger Bedarf (" + start + "): heute noch melden.");
+    if (sites && sites !== "1") hints.push("Mehrere Standorte (" + sites + "): Pilot an einem Standort, danach Rollout bzw. Rahmenvertrag anbieten.");
+    if (rec && (rec.index !== o.robot || rec.count !== o.count))
+      hints.push("Rechner empfiehlt " + rec.count + " × " + ROBOTS[rec.index].name + " statt " + o.count + " × " + x.robot.name + ".");
+    if (x.buy) hints.push("Kauf gewählt: zusätzlich eine Leasing-Variante ohne Anschaffungskosten anbieten.");
+    else if (x.save > 0) hints.push("Leasing ist ab dem ersten Monat günstiger als heute: Hauptargument im Gespräch.");
+    if (x.save <= 0) hints.push("Ersparnis negativ: Annahmen prüfen (Stundensatz, Reinigungsleistung, Anteil Roboter) oder günstigeres Modell anbieten.");
+    if (o.auto >= 85) hints.push("Sehr hoher Roboter-Anteil (" + num.format(o.auto) + " %): realistische Erwartung klären.");
+    if (o.levels !== "eine") hints.push(LEVELS[o.levels] + ": Aufzug bzw. Anzahl Geräte vor Ort klären.");
+    if (o.env !== "innen") hints.push("Einsatz auch außen: Bodenbeschaffenheit und Witterung klären.");
+    hints = hints.concat(warn.map(function (w) { return "Rechner-Hinweis: " + w; }));
+    return {
+      grade: grade, score: score,
+      offer: [
+        ["Roboter", o.count + " × " + x.robot.name + " (UVP " + eur.format(x.robot.price) + " netto/Stück)"],
+        ["Service-Station", x.station.name + (x.station.price ? " (UVP " + eur.format(x.station.price) + " netto/Stück)" : "")],
+        ["Investition gesamt (UVP netto)", eur.format(x.invest)],
+        ["Finanzierung", x.fin.name + " · " + eur.format(x.finRobot + x.finStation) + " / Monat"],
+        ["Wartungsvertrag", eur.format(x.maint) + " / Monat"],
+        ["Empfehlung des Rechners", rec ? rec.count + " × " + ROBOTS[rec.index].name : "–"]
+      ],
+      profile: [
+        ["Branche", o.preset ? PRESETS[o.preset].name : "eigene Werte"],
+        ["Fläche", m2(o.area) + " · " + FLOORS[o.floor]],
+        ["Reinigungsart", TASKS[o.task]],
+        ["Einsatzort", ENVS[o.env] + " · " + LEVELS[o.levels]],
+        ["Reinigungen", o.days + " Tage/Woche × " + o.perday + " (" + num.format(x.freq) + " / Monat) · Zeitfenster " + num.format(o.window) + " Std."],
+        ["Heutiger Aufwand", num.format(x.hours) + " Std. / Monat · " + eur.format(x.current) + " / Monat"],
+        ["Annahmen", num.format(o.perf) + " m²/h · " + eur.format(o.rate) + " / Std. · Roboter-Anteil " + num.format(o.auto) + " %"],
+        ["Standorte", sites || "–"], ["Geplanter Start", start || "–"], ["Ziele", goals],
+        ["Quelle", $("lf-source").value || "–"]
+      ],
+      hints: hints
+    };
+  }
   function mailtoHref(x, extra) {
     return "mailto:" + CONTACT + "?subject=" + encodeURIComponent("Anfrage Reinigungsroboter: " + x.robot.name) +
       "&body=" + encodeURIComponent("Guten Tag,\n\nich interessiere mich für eine Beratung zu folgender Berechnung:\n\n" +
@@ -652,7 +699,7 @@
     var data = { company: $("lf-company").value, name: $("lf-name").value, email: $("lf-email").value, phone: $("lf-phone").value,
       message: $("lf-message").value, copy: $("lf-copy").checked, consent: $("lf-consent").checked, website: $("lf-website").value,
       elapsed: Date.now() - openedAt, summary: summaryLines(last).concat(projectLines()), link: shareUrl(),
-      kpis: mailKpis(last), sections: mailSections(last) };
+      kpis: mailKpis(last), sections: mailSections(last), sales: salesData(last) };
     if (!CFG.rest) { location.href = mailtoHref(last, "Firma: " + data.company + "\nAnsprechpartner: " + data.name + "\nTelefon: " + data.phone + "\n"); return; }
     btn.disabled = true; status.className = "lead-status"; status.textContent = "Wird gesendet …";
     fetch(CFG.rest + "lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })

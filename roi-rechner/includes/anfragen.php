@@ -158,28 +158,25 @@ function roi_rechner_handle_lead( WP_REST_Request $req ) {
 	}
 	$has_kpis = '' !== $kpis['save'];
 
-	// Interne Mail an den Vertrieb
-	$contact_rows = array(
-		array( 'Firma', esc_html( $company ) ),
-		array( 'Ansprechpartner', esc_html( $name ) ),
-		array( 'E-Mail', '<a href="mailto:' . esc_attr( $email ) . '" style="color:#005186;">' . esc_html( $email ) . '</a>' ),
-		array( 'Telefon', $phone ? '<a href="tel:' . esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ) . '" style="color:#005186;">' . esc_html( $phone ) . '</a>' : '–' ),
-	);
-	$html = roi_rechner_mail_html(
+	// Interne Mail an den Vertrieb (vertriebsorientiert, nicht die Kundenansicht)
+	$sales = roi_rechner_clean_sales( isset( $p['sales'] ) ? $p['sales'] : null );
+	$html  = roi_rechner_sales_mail_html(
 		array(
-			'title'      => 'Neue Anfrage: ' . $company,
-			'preheader'  => $name . ( $has_kpis ? ' · Ersparnis ' . $kpis['save'] . ' / Monat' : '' ),
-			'intro'      => 'Über den ROI-Rechner ist eine neue Anfrage eingegangen. Antworten Sie einfach auf diese E-Mail, die Antwort geht direkt an ' . esc_html( $name ) . '.',
-			'contact'    => $contact_rows,
+			'company'    => $company,
+			'name'       => $name,
+			'email'      => $email,
+			'phone'      => $phone,
 			'message'    => $message,
-			'kpis'       => $has_kpis ? $kpis : null,
-			'sections'   => $sections,
+			'kpis'       => $kpis,
+			'sales'      => $sales,
 			'link'       => $link,
-			'link_label' => 'Berechnung öffnen',
 			'admin_link' => $post_id && ! is_wp_error( $post_id ) ? admin_url( 'post.php?post=' . (int) $post_id . '&action=edit' ) : '',
 		)
 	);
-	$subject = 'ROI-Rechner: Anfrage von ' . $company . ( $has_kpis ? ' (' . $kpis['save'] . ' / Monat)' : '' );
+	$subject = 'Lead ' . $sales['grade'] . ': ' . $company . ( $has_kpis ? ' · ' . $kpis['save'] . ' / Monat' : '' );
+	if ( $post_id && ! is_wp_error( $post_id ) ) {
+		update_post_meta( $post_id, '_roi_grade', $sales['grade'] );
+	}
 	$sent    = roi_rechner_send_html( $to, $subject, $html, $body, $name . ' <' . $email . '>' );
 	if ( $post_id && ! is_wp_error( $post_id ) ) {
 		update_post_meta( $post_id, '_roi_mail_sent', $sent ? 1 : 0 );
