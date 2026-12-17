@@ -26,8 +26,9 @@ $roi_calc   = roi_rechner_calc_url();
       </a>
       <button class="rl-menu" type="button" aria-expanded="false" aria-controls="rl-nav" aria-label="Menü öffnen"><span></span><span></span><span></span></button>
       <nav class="rl-nav" id="rl-nav" aria-label="Seitennavigation">
+        <a href="<?php echo esc_url( home_url( '/' ) . '#roboter' ); ?>">Roboter</a>
+        <a href="<?php echo esc_url( home_url( '/' ) . '#branchen' ); ?>">Branchen</a>
         <a href="<?php echo esc_url( $roi_calc . '#rechner' ); ?>">ROI-Rechner</a>
-        <a href="<?php echo esc_url( $roi_calc . '#vorteile' ); ?>">Vorteile</a>
         <a href="#kontakt">Kontakt</a>
         <a class="rl-nav-tel" href="tel:+49531289289">Anrufen: +49 531 289289</a>
       </nav>

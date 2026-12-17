@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ROI-Rechner Reinigungsroboter
  * Description:       Interaktiver ROI-Rechner für Reinigungsroboter. Einbinden per Shortcode [roi_rechner] auf einer beliebigen Seite oder in einem Beitrag.
- * Version:           1.4.4
+ * Version:           1.5.0
  * Requires at least: 5.0
  * Requires PHP:      7.0
  * Author:            Roboter38
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ROI_RECHNER_VERSION', '1.4.4' );
+define( 'ROI_RECHNER_VERSION', '1.5.0' );
 
 // Anfrageformular, Anfragen im Adminbereich und anonyme Nutzungsstatistik
 require_once __DIR__ . '/includes/anfragen.php';
@@ -96,8 +96,8 @@ function roi_rechner_design_template() {
 	if ( is_admin() || is_feed() || is_embed() ) {
 		return '';
 	}
-	if ( is_front_page() && is_home() ) {
-		return 'landing.php';
+	if ( is_front_page() ) {
+		return 'home.php';
 	}
 	if ( is_page() ) {
 		return roi_rechner_has_calc( get_queried_object() ) ? 'landing.php' : 'page.php';
@@ -135,7 +135,9 @@ function roi_rechner_head() {
 		return;
 	}
 	$slug = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
-	if ( 'landing.php' === $tpl ) {
+	if ( 'home.php' === $tpl ) {
+		$desc = 'Reinigungsroboter von Pudu und Gausium für Büro, Hotel, Handel, Pflege und Industrie. Beratung, Test vor Ort, Leasing und Wartung von der Reese GmbH in Braunschweig.';
+	} elseif ( 'landing.php' === $tpl ) {
 		$desc = 'ROI-Rechner für Reinigungsroboter von Pudu und Gausium: monatliche Ersparnis, Amortisation und Finanzierung in zwei Minuten berechnen. Beratung durch die Reese GmbH in Braunschweig.';
 	} elseif ( 'impressum' === $slug ) {
 		$desc = 'Impressum der REESE GmbH, Dieselstraße 6, 38122 Braunschweig.';

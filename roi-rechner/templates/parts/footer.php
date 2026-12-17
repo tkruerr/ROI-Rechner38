@@ -13,7 +13,7 @@ $roi_landing = ! empty( $roi_is_landing );
     <div class="rl-wrap">
       <div class="rl-contact-head">
         <h2 id="rl-contact-h">So erreichen Sie uns</h2>
-        <p>Wir prüfen Ihre Zahlen, beraten Sie persönlich und melden uns innerhalb von 24 Stunden.</p>
+        <p>Wir beraten Sie persönlich, rechnen Ihr Projekt durch und melden uns innerhalb von 24 Stunden.</p>
       </div>
       <div class="rl-contact-grid">
         <a class="rl-contact-card" href="tel:+49531289289">

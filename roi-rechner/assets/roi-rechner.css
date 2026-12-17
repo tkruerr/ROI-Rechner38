@@ -599,3 +599,92 @@ a.rl-contact-card:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgb
   #roi-print .rp-chart .end-dot { fill:#005186; }
   #roi-print .rp-chart .end-label { fill:#005186; font:600 13px sans-serif; }
 }
+
+/* ===== Startseite v1.5.0 (templates/home.php) ===== */
+.rh-ico { width:48px; height:48px; border-radius:14px; display:grid; place-items:center; flex:none;
+  background:linear-gradient(135deg, var(--navy), #0a6aa0); box-shadow:0 8px 18px rgba(0,81,134,.18); }
+.rh-ico svg { width:24px; height:24px; fill:none; stroke:#fff; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.rh-ico-sm { width:44px; height:44px; border-radius:12px; }
+.rh-ico-light { background:rgba(255,255,255,.12); box-shadow:none; border:1px solid rgba(255,255,255,.22); }
+
+/* Hero: Faktenkarte */
+.rh-facts dl { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0; }
+.rh-facts dl > div { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:14px 16px; }
+.rh-facts dt { font:500 12px/1.2 var(--head); letter-spacing:1.5px; text-transform:uppercase; color:var(--teal-soft); margin-bottom:6px; }
+.rh-facts dd { margin:0; font:600 1.25rem/1.2 var(--head); color:#fff; }
+.rh-facts dd small { display:block; font:400 12px/1.3 var(--body); color:rgba(255,255,255,.7); margin-top:2px; }
+.rh-facts-link { display:block; margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,.18); color:#fff !important; text-decoration:none; font:500 15px/1.3 var(--head); }
+.rh-facts-link:hover span { margin-left:4px; }
+.rh-facts-link span { color:var(--teal-soft); transition:margin .15s; }
+
+/* Abschnitte */
+.rh-section { padding:72px 0; scroll-margin-top:80px; }
+.rh-alt { background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.rh-head { max-width:720px; margin:0 0 36px; }
+.rh-kicker { display:inline-block; font:600 13px/1 var(--head); letter-spacing:2px; text-transform:uppercase; color:var(--teal); margin-bottom:12px; }
+.rh-head h2 { font-size:clamp(1.6rem, 3vw, 2.3rem); font-weight:700; color:var(--navy); line-height:1.15; text-wrap:balance; }
+.rh-head p { margin:14px 0 0; font-size:1.05rem; }
+.rl h3 { font-family:var(--head); margin:0; }
+
+/* Sortiment */
+.rh-cats { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:22px; }
+.rh-cat { display:flex; flex-direction:column; gap:10px; background:#fff; border:1px solid var(--line); border-radius:18px; padding:26px; position:relative; overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,61,102,.06); transition:transform .2s, box-shadow .2s; }
+.rh-cat::before { content:""; position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg, var(--navy), var(--teal)); }
+.rh-cat:hover { transform:translateY(-3px); box-shadow:0 18px 40px rgba(0,61,102,.12); }
+.rh-cat h3 { font-size:1.2rem; font-weight:700; color:var(--navy); margin-top:6px; }
+.rh-cat p { margin:0; }
+.rh-cat-meta { font:500 13px/1.4 var(--head); color:#0a7f8a; }
+.rh-models { list-style:none; margin:4px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.rh-models li { font-size:13px; line-height:1; padding:7px 10px; border-radius:999px; background:#eef7f8; color:var(--navy); }
+.rh-cat-foot { margin-top:auto; padding-top:16px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.rh-price { font-size:.95rem; }
+.rh-price b { font:700 1.25rem/1 var(--head); color:var(--navy); }
+.rh-price small { font-size:12px; color:#6b7280; }
+.rh-link { font:500 14px/1.2 var(--head); color:var(--navy) !important; text-decoration:none; padding:8px 0; }
+.rh-link:hover { color:#0a7f8a !important; }
+.rh-cat-cta { background:linear-gradient(160deg, #003d66, #005186 70%, #0a6aa0); color:rgba(255,255,255,.85); border-color:transparent; }
+.rh-cat-cta::before { display:none; }
+.rh-cat-cta h3 { color:#fff; }
+.rh-cat-cta .rh-ico { background:rgba(255,255,255,.12); box-shadow:none; border:1px solid rgba(255,255,255,.22); }
+.rh-cat-cta .rh-cat-foot { border-top-color:rgba(255,255,255,.18); }
+.rh-cat-cta .rh-link { color:#fff !important; }
+.rh-note { margin:22px 0 0; font-size:.9rem; color:#6b7280; }
+
+/* Branchen */
+.rh-grid3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; }
+.rh-tile { display:flex; gap:16px; align-items:flex-start; padding:22px; border:1px solid var(--line); border-radius:16px; background:#f7f9fb; }
+.rh-tile h3 { font-size:1.05rem; font-weight:700; color:var(--navy); margin-bottom:4px; }
+.rh-tile p { margin:0; font-size:.95rem; }
+
+/* Ablauf */
+.rh-steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:22px; counter-reset:none; }
+.rh-steps li { position:relative; background:#fff; border:1px solid var(--line); border-radius:18px; padding:26px 22px; }
+.rh-steps h3 { font-size:1.1rem; font-weight:700; color:var(--navy); margin:16px 0 6px; }
+.rh-steps p { margin:0; font-size:.95rem; }
+.rh-step-no { position:absolute; top:22px; right:22px; font:700 2.2rem/1 var(--head); color:#e3eef2; }
+
+/* ROI-Teaser */
+.rh-roi { padding:0 0 72px; }
+.rh-roi-in { display:flex; align-items:center; gap:26px; padding:36px 40px; border-radius:22px; color:rgba(255,255,255,.85);
+  background:radial-gradient(120% 140% at 100% 0%, #0a6aa0 0%, #005186 45%, #003d66 100%); box-shadow:0 20px 50px rgba(0,61,102,.25); }
+.rh-roi-text { flex:1; }
+.rh-roi h2 { color:#fff; font-size:clamp(1.4rem, 2.4vw, 1.9rem); font-weight:700; }
+.rh-roi p { margin:8px 0 0; max-width:62ch; }
+
+@media (max-width:1024px) {
+  .rh-cats { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .rh-steps { grid-template-columns:repeat(2, minmax(0,1fr)); }
+}
+@media (max-width:960px) {
+  .rh-grid3 { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .rh-roi-in { flex-direction:column; align-items:flex-start; padding:30px 26px; }
+}
+@media (max-width:600px) {
+  .rh-section { padding:52px 0; }
+  .rh-cats, .rh-grid3, .rh-steps { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .rh-cat { padding:22px 20px; }
+  .rh-roi { padding-bottom:52px; }
+  .rh-roi .rl-btn { width:100%; }
+  .rh-hero .rl-hero-card.rh-facts { display:block; }
+}
