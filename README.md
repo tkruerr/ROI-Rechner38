@@ -38,6 +38,12 @@ daher dort nur UVP-Preise eintragen. Nach einer Änderung die Version in `roi-re
   WordPress mit seiner Standardadresse und „Antwort an“ zeigt auf Tim Krüger.
 - Anonyme Nutzungsstatistik ohne Cookies unter **ROI-Anfragen → Statistik**
 
+## Ab 1.7.0: nur noch der Rechner
+
+Das Plugin liefert ausschließlich den ROI-Rechner per Shortcode `[roi_rechner]` (plus Anfragen und Statistik im Admin).
+Startseite, Landingpage, Inhaltsseiten-Vorlage, Kopf- und Fußzeile, Favicon, Meta-Beschreibung sowie das Abschalten von
+Emoji-Skript und Strato-Cookie sind entfernt; darum kümmert sich jetzt die Website selbst.
+
 ## Neu in 1.6.0 (aus der Wettbewerbsrecherche)
 
 - **Wie reinigen Sie heute?** manuell, Reinigungsmaschine mit Bediener (mit Maschinenkosten/Monat) oder externer
