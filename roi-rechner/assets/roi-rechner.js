@@ -73,12 +73,12 @@
     { name: "Eigene Werte" },
     { name: "Büro / Verwaltung", area: 1500, days: 5, perday: 1, perf: 250, floor: "teppich" , task: "saugen" },
     { name: "Supermarkt / Einzelhandel", area: 2500, days: 6, perday: 1, perf: 500, floor: "hart" , task: "nass" },
-    { name: "Lager / Logistik", area: 8000, days: 5, perday: 1, perf: 1000, floor: "industrie" , task: "kehren" },
-    { name: "Produktion / Industrie", area: 5000, days: 5, perday: 1, perf: 800, floor: "industrie" , task: "kehren" },
+    { name: "Lager / Logistik", area: 8000, days: 5, perday: 1, perf: 1000, floor: "industrie" , task: "kehren", method: "maschine" },
+    { name: "Produktion / Industrie", area: 5000, days: 5, perday: 1, perf: 800, floor: "industrie" , task: "kehren", method: "maschine" },
     { name: "Hotel / Gastronomie", area: 1200, days: 7, perday: 1, perf: 250, floor: "teppich" , task: "saugen" },
     { name: "Klinik / Pflege", area: 3000, days: 7, perday: 2, perf: 250, floor: "hart" , task: "nass" },
     { name: "Schule / Bildung", area: 3000, days: 5, perday: 1, perf: 300, floor: "hart" , task: "nass" },
-    { name: "Flughafen / Bahnhof / Einkaufszentrum", area: 10000, days: 7, perday: 2, perf: 800, floor: "hart" , task: "nass" }
+    { name: "Flughafen / Bahnhof / Einkaufszentrum", area: 10000, days: 7, perday: 2, perf: 800, floor: "hart" , task: "nass", method: "maschine" }
   ];
   var FLOORS = { hart: "Hartboden", teppich: "Teppich / gemischt", industrie: "Industrieboden" };
   // Reinigungsarten je Robotergruppe (aus den Herstellerangaben). Gruppen ohne Eintrag gelten als „passt zu allem“.
@@ -91,9 +91,24 @@
   var LEVELS = { eine: "Eine Ebene", aufzug: "Mehrere Ebenen mit Aufzug", ohne: "Mehrere Ebenen ohne Aufzug" };
   function robotTasks(r) { return GROUP_TASKS[r.group] || Object.keys(TASKS); }
   function robotOutdoor(r) { return OUTDOOR.indexOf(r.group) >= 0; }
+  // Wie wird heute gereinigt? perf/rate = Vorgaben beim Umschalten (null = Wert bleibt), water = Wasser in ml pro m² (Nassreinigung).
+  // Richtwerte J+K ROI-Rechner: manuell 50 ml/m², Maschine 28 ml/m²; Dienstleister-Satz etwa 1,5 × Eigenkosten (Easy to Clean).
+  var METHODS = {
+    manuell: { name: "Manuell (Wischen, Mopp)", perf: 300, rate: 23, water: 50 },
+    maschine: { name: "Reinigungsmaschine mit Bediener", perf: 1000, rate: 23, water: 28 },
+    dienstleister: { name: "Externer Dienstleister", perf: null, rate: 35, water: 50 }
+  };
+  var ROBOT_WATER = 0.7 * 28;   // Roboter: 70 % des Wasserverbrauchs einer Scheuersaugmaschine (ml/m²)
+  var CHEM_DOSE = 0.01;         // Reinigungsmittel: 1 % Dosierung
+  var WATER_PRICE = 4.5;        // € je m³ Frisch- und Abwasser (Richtwert Deutschland)
+  var CHEM_PRICE = 4;           // € je Liter Reinigungsmittel-Konzentrat (Richtwert)
+  var CARE_WEEKLY = 1;          // Std. Pflege je Roboter und Woche (Maschine reinigen, Filter, Bürsten), J+K-Richtwert
+  var HOLIDAYS = 10;            // gesetzliche Feiertage pro Jahr (Niedersachsen)
   var CONTACT = "t.krueger@reese-gmbh.de"; // Empfänger, falls das Anfrageformular nicht erreichbar ist (mailto)
   var DEFAULTS = { area: 1000, days: 5, perday: 1, perf: 400, rate: 23, opex: 300, rest: 100, auto: 70, window: 8, lohn: 3,
-                   floor: "hart", task: "egal", env: "innen", levels: "eine", count: 1, robot: 0, fin: 2, zins: 5, rv: 10 };
+                   floor: "hart", task: "egal", env: "innen", levels: "eine", count: 1, robot: 0, fin: 2, zins: 5, rv: 10,
+                   method: "manuell", mach: 250, night: false, holi: false, zn: 25, zs: 75, zf: 100, setup: 990, care: 10 };
+  // Zuschläge: Richtwerte nach Rahmentarifvertrag Gebäudereinigung (Nacht 25 %, Sonntag 75 %, Feiertag 100 %), bitte prüfen.
   // ==========================================================================================
 
   var root = document.getElementById("roi-calc");
@@ -102,9 +117,11 @@
   var $ = function (id) { return document.getElementById(id); };
   var eur = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
   var num = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+  var eur2 = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
   var m2 = function (v) { return num.format(v) + " m²"; };
   var WEEKS = 52 / 12; // Wochen pro Monat
-  var SLIDERS = ["area", "perf", "rate", "lohn", "opex", "rest", "auto", "window", "zins", "rv"];
+  var SLIDERS = ["area", "perf", "rate", "lohn", "opex", "rest", "auto", "window", "zins", "rv", "mach", "setup", "care"];
+  var PCT = ["zn", "zs", "zf"]; // Zuschläge (nur Zahlenfeld)
   var RANGE = 15; // Bandbreite: Roboter-Anteil ± 15 Prozentpunkte (vorsichtig / optimistisch)
   var last = null; // letztes Rechenergebnis (für PDF, Vergleich, Anfrage)
 
@@ -129,6 +146,7 @@
   $("preset").innerHTML = options(PRESETS, function (p) { return p.name; });
   function keyed(sel, map) { $(sel).innerHTML = Object.keys(map).map(function (k) { return '<option value="' + k + '">' + map[k] + "</option>"; }).join(""); }
   keyed("floor", FLOORS); keyed("task", TASKS); keyed("env", ENVS); keyed("levels", LEVELS);
+  $("method").innerHTML = Object.keys(METHODS).map(function (k) { return '<option value="' + k + '">' + METHODS[k].name + "</option>"; }).join("");
   $("robot").innerHTML = options(ROBOTS, function (r) { return r.name; });
   $("fin").innerHTML = options(FINANCING, function (f) { return f.name; });
   // Nur Stationen anbieten, die zum gewählten Roboter passen
@@ -166,7 +184,13 @@
   });
   ["days", "count"].forEach(function (k) { set(k, DEFAULTS[k]); });
   $("perday").value = DEFAULTS.perday;
-  ["floor", "task", "env", "levels"].forEach(function (k) { $(k).value = DEFAULTS[k]; });
+  ["floor", "task", "env", "levels", "method"].forEach(function (k) { $(k).value = DEFAULTS[k]; });
+  PCT.forEach(function (k) {
+    set(k, DEFAULTS[k]);
+    $(k).addEventListener("input", changed);
+    $(k).addEventListener("change", function () { $(k).value = val(k); changed(); });
+  });
+  ["night", "holi"].forEach(function (k) { $(k).checked = DEFAULTS[k]; $(k).addEventListener("change", changed); });
   $("robot").value = DEFAULTS.robot;
   $("fin").value = DEFAULTS.fin;
   fillStations();
@@ -189,11 +213,22 @@
   });
   $("robot").addEventListener("change", function () { fillStations(); changed(); });
   ["station", "fin", "count", "perday", "floor", "task", "env", "levels"].forEach(function (k) { $(k).addEventListener("input", changed); });
+  // Heutige Reinigungsart: Leistung und Stundensatz passend vorbelegen
+  function applyMethod(k, keepPerf) {
+    var m = METHODS[k], prev = METHODS[$("method").dataset.prev || "manuell"];
+    $("method").value = k; $("method").dataset.prev = k;
+    if (!keepPerf && m.perf) set("perf", m.perf);
+    if (m.rate !== prev.rate) set("rate", m.rate);
+  }
+  $("method").dataset.prev = DEFAULTS.method;
+  $("method").addEventListener("change", function () { applyMethod($("method").value); track("method"); changed(); });
   $("preset").addEventListener("change", function () {
     var p = PRESETS[$("preset").value];
     if (!p.area) return;
     set("area", p.area); set("days", p.days); set("perf", p.perf);
     $("perday").value = p.perday; $("floor").value = p.floor; $("task").value = p.task || "egal";
+    applyMethod(p.method || "manuell", true);
+    $("holi").checked = p.days === 7;
     track("preset");
     changed();
   });
@@ -213,34 +248,58 @@
   }
 
   // ---------- Kernrechnung ----------
+  // Zuschlagsfaktor auf den Stundensatz: Nacht für alle Stunden, Sonntag bei 7 Reinigungstagen (1/7 der Tage),
+  // Feiertage anteilig (HOLIDAYS von days × 52 Reinigungstagen)
+  function surchargeOf(o) {
+    var d = Math.max(1, o.days), sun = d >= 7 ? 1 / 7 : 0, hol = o.holi ? Math.min(1, HOLIDAYS / (d * 52)) : 0;
+    return 1 + (o.night ? (o.zn || 0) / 100 : 0) + sun * (o.zs || 0) / 100 + hol * (o.zf || 0) / 100;
+  }
   function compute(o) {
     var robot = ROBOTS[o.robot], station = STATIONS[o.station], fin = FINANCING[o.fin];
+    var method = METHODS[o.method] || METHODS.manuell;
     var freq = o.days * WEEKS * o.perday;          // Reinigungen pro Monat
     var hours = o.area * freq / Math.max(1, o.perf); // heutige Reinigungsstunden pro Monat
-    var current = hours * o.rate + o.opex;
-    var invest = (robot.price + station.price) * o.count;
+    var surcharge = surchargeOf(o), rateEff = o.rate * surcharge; // Stundensatz inkl. Zuschläge
+    var machine = o.method === "maschine" ? (o.mach || 0) : 0; // heutige Maschine, entfällt mit dem Roboter
+    // Wasser und Reinigungsmittel (nur Nassreinigung): Liter pro Monat heute und mit Roboter
+    var wet = o.task === "nass" || o.task === "egal", m2Month = o.area * freq, share = o.auto / 100;
+    var waterNow = wet ? m2Month * method.water / 1000 : 0;
+    var waterNew = wet ? m2Month * (share * ROBOT_WATER + (1 - share) * method.water) / 1000 : 0;
+    var liquid = function (l) { return l / 1000 * WATER_PRICE + l * CHEM_DOSE * CHEM_PRICE; };
+    var waterCostNow = liquid(waterNow), waterCost = liquid(waterNew);
+    var labor = hours * rateEff;
+    var current = labor + o.opex + machine + waterCostNow;
+    var setupTotal = (o.setup || 0) * o.count;     // Inbetriebnahme einmalig, wird mitfinanziert
+    var hardware = (robot.price + station.price) * o.count;
+    var invest = hardware + setupTotal;
     var finRobot = monthly(robot.price * o.count, fin, invest, o.zins, o.rv);
     var finStation = monthly(station.price * o.count, fin, invest, o.zins, o.rv);
+    var finSetup = monthly(setupTotal, fin, invest, o.zins, 0);
     var maint = robot.maint * o.count;
     var run = RUN_COST * o.count;
-    var freeHours = hours * o.auto / 100;            // übernimmt der Roboter
-    var manualHours = hours - freeHours;             // bleibt von Hand (Ecken, Treppen, Nachreinigung)
-    var manual = manualHours * o.rate;
-    var running = maint + run + manual + o.rest;     // laufende Kosten mit Roboter ohne Kapitalkosten
-    var newCost = finRobot + finStation + running;
+    var robotHours = hours * share;                  // übernimmt der Roboter
+    var manualHours = hours - robotHours;            // bleibt von Hand (Ecken, Treppen, Nachreinigung)
+    var manual = manualHours * rateEff;
+    // Betreuung: Minuten je Roboter und Reinigung (ohne Station doppelt) + wöchentliche Pflege, ohne Zuschläge
+    var careHours = o.count * (freq * (o.care || 0) * (station.price ? 1 : 2) / 60 + CARE_WEEKLY * WEEKS);
+    var care = careHours * o.rate;
+    var freeHours = Math.max(0, robotHours - careHours); // netto frei gewordene Stunden
+    var running = maint + run + manual + care + waterCost + o.rest; // laufende Kosten mit Roboter ohne Kapitalkosten
+    var capital = finRobot + finStation + finSetup;
+    var newCost = capital + running;
     var save = current - newCost;
     var opSave = current - running;                  // Ersparnis ohne Kapitalkosten
     var buy = !fin.rates;
-    var residual = buy ? invest * o.rv / 100 : 0;
+    var residual = buy ? hardware * o.rv / 100 : 0;
     // Kumulierte Kosten Monat für Monat (Kauf: Zahlung zu Beginn, Leasing: Raten im Voraus)
-    // Lohnsteigerung: Personalkosten (heute und restliche Handreinigung) steigen jedes Jahr um o.lohn %
-    var g = (o.lohn || 0) / 100, labor = hours * o.rate, fixed = finRobot + finStation + running - manual;
+    // Lohnsteigerung: Personalkosten (heute, restliche Handreinigung, Betreuung) steigen jedes Jahr um o.lohn %
+    var g = (o.lohn || 0) / 100, people = manual + care, fixedNow = current - labor, fixed = newCost - people;
     var grow = function (k) { return Math.pow(1 + g, Math.floor((k - 1) / 12)); }; // Faktor im Monat k (ab 1)
     var series = [{ m: 0, today: 0, robot: 0 }], cToday = 0, cRobot = buy ? invest : 0, m, payback = Infinity;
     var horizon = Math.max(fin.months, buy ? 240 : 0);
     for (m = 1; m <= horizon; m++) {
-      cToday += labor * grow(m) + o.opex;
-      cRobot += (buy ? running - manual : fixed) + manual * grow(m);
+      cToday += labor * grow(m) + fixedNow;
+      cRobot += (buy ? running - people : fixed) + people * grow(m);
       if (payback === Infinity && cToday >= cRobot) payback = buy ? m : m - 1;
       if (m <= fin.months) series.push({ m: m, today: cToday, robot: cRobot });
     }
@@ -248,10 +307,13 @@
     var endT = series[fin.months];
     var termSave = endT.today - endT.robot + residual;
     var years = Math.ceil(fin.months / 12), gEnd = Math.pow(1 + g, years - 1);
-    var saveEnd = labor * gEnd + o.opex - (newCost - manual + manual * gEnd); // Ersparnis pro Monat im letzten Jahr
+    var saveEnd = labor * gEnd + fixedNow - (newCost - people + people * gEnd); // Ersparnis pro Monat im letzten Jahr
     // Roboter-Laufzeit pro Reinigung gegen das Zeitfenster
     var runtime = o.area * o.auto / 100 / (robot.speed * o.count);
-    return { robot: robot, station: station, fin: fin, freq: freq, hours: hours, current: current, invest: invest,
+    return { robot: robot, station: station, fin: fin, method: method, freq: freq, hours: hours, current: current, invest: invest,
+      hardware: hardware, setupTotal: setupTotal, finSetup: finSetup, capital: capital, surcharge: surcharge, rateEff: rateEff,
+      labor: labor, machine: machine, wet: wet, waterNow: waterNow, waterNew: waterNew, waterCostNow: waterCostNow, waterCost: waterCost,
+      careHours: careHours, care: care, robotHours: robotHours,
       finRobot: finRobot, finStation: finStation, maint: maint, run: run, freeHours: freeHours, manualHours: manualHours,
       manual: manual, rest: o.rest, newCost: newCost, save: save, opSave: opSave, buy: buy, residual: residual,
       series: series, payback: payback, termSave: termSave, runtime: runtime, years: years, saveEnd: saveEnd, o: o };
@@ -261,7 +323,9 @@
     return { area: val("area"), days: Math.round(val("days")), perday: +$("perday").value || 1, perf: val("perf"),
       rate: val("rate"), lohn: val("lohn"), opex: val("opex"), rest: val("rest"), auto: val("auto"), window: val("window"),
       floor: $("floor").value, task: $("task").value, env: $("env").value, levels: $("levels").value, count: Math.round(val("count")), robot: +$("robot").value, station: +$("station").value,
-      fin: +$("fin").value, zins: val("zins"), rv: val("rv"), preset: +$("preset").value };
+      fin: +$("fin").value, zins: val("zins"), rv: val("rv"), preset: +$("preset").value,
+      method: $("method").value, mach: val("mach"), night: $("night").checked, holi: $("holi").checked,
+      zn: val("zn"), zs: val("zs"), zf: val("zf"), setup: val("setup"), care: val("care") };
   }
 
   // ---------- Modell-Empfehlung ----------
@@ -300,6 +364,23 @@
       var a = d ? Math.max(10, Math.min(95, o.auto + d)) : o.auto;
       return { auto: a, save: compute(Object.assign({}, o, { auto: a })).save };
     });
+  }
+  // Alle Finanzierungsarten für die aktuelle Auswahl; best = höchste Ersparnis pro Monat
+  function finOptions(o) {
+    var list = FINANCING.map(function (f, i) { return { i: i, x: compute(Object.assign({}, o, { fin: i })) }; });
+    var best = list.reduce(function (a, b) { return b.x.save > a.x.save ? b : a; });
+    return { list: list, best: best.i };
+  }
+  // Schwellen, ab denen sich der Roboter lohnt (Ersparnis im 1. Jahr ≥ 0). Die Ersparnis hängt linear vom
+  // Roboter-Anteil und von der Fläche ab, deshalb reichen je zwei Rechnungen.
+  function breakEven(o) {
+    var at = function (ch) { return compute(Object.assign({}, o, ch)).save; };
+    var s0 = at({ auto: 0 }), s1 = at({ auto: 100 }), share = null, area = null;
+    if (s1 > s0) share = -s0 / (s1 - s0) * 100;     // nötiger Roboter-Anteil in %
+    var a0 = at({ area: 0 }), a1 = at({ area: 1000 }), k = (a1 - a0) / 1000;
+    if (k > 0) area = Math.max(0, -a0 / k);           // nötige Fläche in m²
+    var x = compute(o);
+    return { share: share, area: area, hours: share == null ? null : x.hours * Math.max(0, share) / 100, x: x };
   }
   function txt(id, s) { if ($(id)) $(id).textContent = s; }
   function months(v) { return num.format(v) + (v === 1 ? " Monat" : " Monate"); }
@@ -347,7 +428,6 @@
     });
     txt("o-free-ben", num.format(x.freeHours));
     txt("o-free", num.format(x.freeHours) + " Std. / Monat");
-    txt("o-free-hint", "≈ " + num.format(x.freeHours * 12) + " Std. im Jahr, die Ihr Team für andere Aufgaben nutzen kann");
     txt("o-runtime", num.format(x.runtime) + " Std.");
     txt("o-cap", robot.ideal ? "bis " + m2(robot.ideal * o.count) : "auf Anfrage");
 
@@ -385,8 +465,109 @@
       };
     }
 
+    // Heutige Reinigung, Zuschläge, Betreuung, Inbetriebnahme, Wasser
+    var dl = o.method === "dienstleister";
+    $("f-mach").hidden = o.method !== "maschine";
+    txt("l-rate", dl ? "Verrechnungssatz des Dienstleisters" : "Interner Stundensatz");
+    txt("h-rate", dl ? "netto pro Reinigungsstunde laut Rechnung" : "inkl. Lohnnebenkosten");
+    var sunday = o.days >= 7;
+    txt("o-surch", x.surcharge > 1.0001 ? "Ø +" + num.format((x.surcharge - 1) * 100) + " %" : "keine");
+    txt("h-surch", (sunday ? "Sonntag ist eingerechnet (7 Reinigungstage). " : "Sonntagszuschlag gilt erst bei 7 Reinigungstagen. ") +
+      "Ø Stundensatz inkl. Zuschlägen: " + eur2.format(x.rateEff) + " /h.");
+    txt("h-care", "= " + num.format(x.careHours) + " Std. / Monat inkl. " + num.format(CARE_WEEKLY) + " Std. Pflege pro Woche je Roboter" +
+      (x.station.price ? "" : ", ohne Service-Station doppelte Betreuungszeit"));
+    $("s-setup").hidden = !x.setupTotal;
+    txt("o-setup", eur.format(x.finSetup));
+    txt("l-care", "Betreuung des Roboters (" + num.format(x.careHours) + " Std.) / Monat");
+    txt("o-care", eur.format(x.care));
+    $("s-water").hidden = !x.wet;
+    txt("o-water", eur.format(x.waterCost));
+    txt("l-free", dl ? "Eingesparte Dienstleister-Stunden (netto)" : "Frei gewordene Personalstunden (netto)");
+    txt("o-free-hint", "≈ " + num.format(x.freeHours * 12) + " Std. im Jahr" + (dl ? " weniger auf der Rechnung" : ", die Ihr Team für andere Aufgaben nutzen kann") +
+      "; Betreuung des Roboters ist abgezogen");
+    $("li-water").hidden = !x.wet || x.waterNow <= x.waterNew;
+    var eco = ecoOf(x);
+    txt("o-eco", "rund " + num.format(eco.water) + " Liter Wasser und " + num.format(eco.chem) + " Liter Reinigungsmittel weniger pro Jahr, ein Plus für Nachhaltigkeitsberichte und Ausschreibungen.");
+
+    renderFinTable(o);
+    renderBreakEven(o, x);
+    renderYearTable(x);
     drawChart(x);
     renderCompare();
+  }
+  function ecoOf(x) {
+    var w = Math.max(0, x.waterNow - x.waterNew) * 12;
+    return { water: Math.round(w / 10) * 10, chem: Math.round(w * CHEM_DOSE) };
+  }
+
+  // ---------- Kauf und Leasing nebeneinander ----------
+  function renderFinTable(o) {
+    var f = finOptions(o);
+    $("fin-table").innerHTML = "<thead><tr><th scope=\"col\">Finanzierung</th><th scope=\"col\">Rate bzw. Kapitalkosten / Monat</th><th scope=\"col\">Ersparnis / Monat</th>" +
+      "<th scope=\"col\">Ersparnis gesamt</th><th scope=\"col\">Amortisation</th><th></th></tr></thead><tbody>" +
+      f.list.map(function (r) {
+        var x = r.x, cur = r.i === o.fin, best = r.i === f.best;
+        return "<tr" + (cur ? ' class="cur"' : "") + "><th scope=\"row\">" + esc(x.fin.name) + (best ? ' <span class="tag">beste Ersparnis</span>' : "") + "</th>" +
+          '<td data-l="Rate / Monat">' + eur.format(x.capital) + '</td><td data-l="Ersparnis / Monat"' + (x.save < 0 ? ' class="neg"' : "") + "><b>" + eur.format(x.save) + "</b></td>" +
+          '<td data-l="Ersparnis gesamt">' + eur.format(x.termSave) + " <small>(" + (x.buy ? "5 Jahre" : x.fin.months + " Mon.") + ')</small></td><td data-l="Amortisation">' + paybackText(x) + "</td>" +
+          '<td class="act">' + (cur ? '<span class="tag cur-tag">gewählt</span>' : '<button type="button" class="pick" data-fin="' + r.i + '">Wählen</button>') + "</td></tr>";
+      }).join("") + "</tbody>";
+    txt("fin-note", "Rate inkl. Service-Station und mitfinanzierter Inbetriebnahme. Kauf mit " + num.format(o.zins) + " % Kalkulationszins und " +
+      num.format(o.rv) + " % Restwert (einstellbar, wenn Kauf gewählt ist). Leasing laut Mercator-Leasing, vorbehaltlich Bonitätsprüfung.");
+    $("fin-table").querySelectorAll("[data-fin]").forEach(function (b) {
+      b.addEventListener("click", function () { $("fin").value = b.dataset.fin; track("fin_pick"); calc(); });
+    });
+  }
+
+  // ---------- Ab wann lohnt es sich? ----------
+  function renderBreakEven(o, x) {
+    var be = breakEven(o), dl = o.method === "dienstleister";
+    var fmtShare = function (v) { return v == null || v > 100 ? "über 100 %" : v <= 0 ? "ab 0 %" : "ab " + num.format(Math.ceil(v)) + " %"; };
+    txt("be-hours", be.hours == null || be.share > 100 ? "nicht erreichbar" : num.format(Math.ceil(be.hours)) + " Std.");
+    txt("be-hours-h", "Handarbeit pro Monat, die der Roboter übernehmen muss (heute übernimmt er " + num.format(x.robotHours) + " Std.)");
+    var cap = x.robot.max ? x.robot.max * o.count : Infinity;
+    txt("be-area", be.area == null ? "nicht erreichbar" : "ab " + m2(Math.ceil(be.area / 50) * 50));
+    txt("be-area-h", "bei " + num.format(o.days) + " Tagen × " + o.perday + " pro Tag und " + o.count + " × " + x.robot.name +
+      (be.area != null && be.area > cap ? "; mehr als die max. empfohlene Fläche" : ""));
+    txt("be-share", fmtShare(be.share));
+    txt("be-share-h", "Ihre Eingabe: " + num.format(o.auto) + " % Roboter-Anteil");
+    ["be-hours", "be-area", "be-share"].forEach(function (id) { $(id).classList.toggle("neg", x.save < 0); });
+    var tips = [];
+    if (x.save < 0) {
+      if (be.share != null && be.share <= 100 && be.share > o.auto) tips.push("einen Roboter-Anteil von mindestens " + num.format(Math.ceil(be.share)) + " %");
+      if (be.area != null && be.area > o.area && be.area <= cap) tips.push("eine Fläche ab " + m2(Math.ceil(be.area / 50) * 50));
+      var f = finOptions(o);
+      if (f.best !== o.fin && f.list[f.best].x.save >= 0) tips.push("die Finanzierung „" + FINANCING[f.best].name + "“ (" + eur.format(f.list[f.best].x.save) + " / Monat)");
+      var rec = recommend(o);
+      if (rec && (rec.index !== o.robot || rec.count !== o.count)) {
+        var rx = compute(Object.assign({}, o, { robot: rec.index, count: rec.count, station: 0 }));
+        if (rx.save >= 0) tips.push(rec.count + " × " + ROBOTS[rec.index].name + " (" + eur.format(rx.save) + " / Monat)");
+      }
+      if (!o.night && !dl && o.days < 7) tips.push("Zuschläge für Nacht- oder Wochenendarbeit, falls Sie heute welche zahlen");
+    }
+    $("be-tip").hidden = !tips.length;
+    $("be-tip").innerHTML = tips.length ? "<b>Was die Ersparnis ins Plus dreht:</b> " + tips.map(esc).join(" · ") : "";
+  }
+
+  // ---------- Kosten pro Jahr: heute gegen Roboter ----------
+  function yearRows(x) {
+    var o = x.o, y = function (v) { return v * 12; };
+    return [
+      ["Reinigungsstunden", num.format(x.hours * 12) + " Std.", num.format((x.manualHours + x.careHours) * 12) + " Std."],
+      [o.method === "dienstleister" ? "Dienstleister" : "Personal" + (x.surcharge > 1.0001 ? " inkl. Zuschläge" : ""), eur.format(y(x.labor)), eur.format(y(x.manual))],
+      ["Betreuung des Roboters", "–", eur.format(y(x.care))],
+      ["Roboter: Finanzierung, Wartung, Strom", "–", eur.format(y(x.capital + x.maint + x.run))],
+      ["Reinigungsmaschine", o.method === "maschine" ? eur.format(y(x.machine)) : "–", "–"],
+      ["Wasser und Reinigungsmittel", x.wet ? eur.format(y(x.waterCostNow)) : "–", x.wet ? eur.format(y(x.waterCost)) : "–"],
+      ["Weitere Betriebskosten", eur.format(y(o.opex)), eur.format(y(o.rest))],
+      ["Gesamt im 1. Jahr", eur.format(y(x.current)), eur.format(y(x.newCost))]
+    ].filter(function (r) { return r[1] !== "–" || r[2] !== "–"; });
+  }
+  function renderYearTable(x) {
+    $("year-table").innerHTML = "<thead><tr><th></th><th scope=\"col\">Heute: " + esc(x.method.name) + "</th><th scope=\"col\">Mit Roboter</th></tr></thead><tbody>" +
+      yearRows(x).map(function (r, i, a) {
+        return "<tr" + (i === a.length - 1 ? ' class="sum"' : "") + "><th scope=\"row\">" + r[0] + "</th><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>";
+      }).join("") + "</tbody>";
   }
 
   function esc(s) {
@@ -489,7 +670,7 @@
     return { robot: x.o.count + " × " + x.robot.name, station: x.station.name, fin: x.fin.name, newCost: x.newCost, save: x.save,
       term: x.termSave, termLabel: x.buy ? "5 Jahre" : x.fin.months + " Monate",
       payback: isFinite(x.payback) ? paybackText(x) : "–",
-      runtime: num.format(x.runtime) + " Std." };
+      runtime: num.format(x.runtime) + " Std.", method: x.method.name };
   }
   $("btn-compare").addEventListener("click", function () {
     if (!last) return;
@@ -512,6 +693,7 @@
       "<thead><tr><th></th>" + cols.map(function (c) {
         return "<th" + (c.cur ? ' class="cur"' : "") + ">" + c.t + (c.cur ? "" : ' <button type="button" class="x" data-del="' + c.i + '" aria-label="' + c.t + ' entfernen">×</button>') + "</th>";
       }).join("") + "</tr></thead><tbody>" +
+      row("Heute", function (s) { return esc(s.method || "–"); }) +
       row("Roboter", function (s) { return esc(s.robot); }) +
       row("Service-Station", function (s) { return esc(s.station); }) +
       row("Finanzierung", function (s) { return esc(s.fin); }) +
@@ -527,10 +709,12 @@
 
   // ---------- Teilbarer Link ----------
   var KEYS = { a: "area", d: "days", pd: "perday", pf: "perf", r: "rate", lg: "lohn", o: "opex", re: "rest", au: "auto", w: "window",
-               fl: "floor", ta: "task", en: "env", lv: "levels", c: "count", rb: "robot", st: "station", f: "fin", z: "zins", rv: "rv", b: "preset" };
+               fl: "floor", ta: "task", en: "env", lv: "levels", c: "count", rb: "robot", st: "station", f: "fin", z: "zins", rv: "rv", b: "preset",
+               me: "method", mc: "mach", nt: "night", ft: "holi", zn: "zn", zs: "zs", zf: "zf", su: "setup", cm: "care" };
   function shareUrl() {
     var o = inputs(), q = Object.keys(KEYS).map(function (k) {
       var v = KEYS[k] === "robot" ? ROBOTS[o.robot].name : KEYS[k] === "station" ? STATIONS[o.station].name : o[KEYS[k]];
+      if (typeof v === "boolean") v = v ? 1 : 0;
       return k + "=" + encodeURIComponent(v);
     }).join("&");
     return location.href.split(/[?#]/)[0] + "?" + q + "#roi-calc";
@@ -552,6 +736,9 @@
       else if (id === "env" && ENVS[v]) $("env").value = v;
       else if (id === "levels" && LEVELS[v]) $("levels").value = v;
       else if (id === "perday" && ["1", "2", "3"].indexOf(v) >= 0) $("perday").value = v;
+      else if (id === "method" && METHODS[v]) { $("method").value = v; $("method").dataset.prev = v; }
+      else if (id === "night" || id === "holi") $(id).checked = v === "1";
+      else if (PCT.indexOf(id) >= 0) { $(id).value = v; $(id).value = val(id); }
       else if (SLIDERS.indexOf(id) >= 0 || id === "days" || id === "count") { set(id, v); set(id, val(id)); }
     });
   }
@@ -570,6 +757,20 @@
     track("share");
   });
 
+  function surchText(x) {
+    var o = x.o, p = [];
+    if (o.night) p.push("Nacht +" + num.format(o.zn) + " %");
+    if (o.days >= 7) p.push("Sonntag +" + num.format(o.zs) + " %");
+    if (o.holi) p.push("Feiertag +" + num.format(o.zf) + " %");
+    return p.length ? p.join(", ") + " (Ø +" + num.format((x.surcharge - 1) * 100) + " %)" : "keine";
+  }
+  function beLines(o) {
+    var be = breakEven(o);
+    return [["Mindestens übernommene Stunden", be.hours == null || be.share > 100 ? "nicht erreichbar" : num.format(Math.ceil(be.hours)) + " Std. / Monat"],
+      ["Mindestfläche", be.area == null ? "nicht erreichbar" : m2(Math.ceil(be.area / 50) * 50)],
+      ["Mindestanteil Roboter", be.share == null || be.share > 100 ? "über 100 %" : num.format(Math.max(0, Math.ceil(be.share))) + " %"]];
+  }
+
   // ---------- PDF-Auswertung (Druckansicht, im Druckdialog "Als PDF speichern") ----------
   function report(x) {
     var o = x.o, date = new Date().toLocaleDateString("de-DE"), rp = $("roi-print");
@@ -577,7 +778,7 @@
     // Diagramm kopieren; IDs umbenennen, damit Clip-Pfade nicht mit dem (ausgeblendeten) Original kollidieren
     var chart = $("chart-svg") ? $("chart-svg").outerHTML.replace('id="chart-svg"', "")
       .replace(/id="([^"]+)"/g, 'id="$1-rp"').replace(/url\(#([^)]+)\)/g, "url(#$1-rp)") : "";
-    var logo = rp.dataset.logoWhite || rp.dataset.logo;
+    var logo = rp.dataset.logoWhite || rp.dataset.logo, eco = ecoOf(x);
     return '<header class="rp-top">' + (logo ? '<img src="' + esc(logo) + '" alt="Reese GmbH">' : "") +
       '<div class="rp-title"><h1>ROI-Auswertung</h1><p>Reinigungsroboter · erstellt am ' + date + " auf roboter38.de</p></div></header>" +
       '<section class="rp-hero"><div class="rp-save"><span>Ersparnis pro Monat</span><b>' + eur.format(x.save) + "</b><small>" +
@@ -587,19 +788,24 @@
       '<div class="rp-kpi"><span>Ihr Roboter</span><b>' + o.count + " × " + esc(x.robot.name) + "</b><small>" + esc(x.fin.name) + "</small></div></section>" +
       '<section class="rp-cols"><div class="rp-card"><h2><i>1</i>Ihre Eingaben</h2><table>' +
       (o.preset ? tr("Branche", esc(PRESETS[o.preset].name)) : "") +
-      tr("Fläche", m2(o.area) + " " + FLOORS[o.floor]) +
+      tr("Fläche", m2(o.area) + " " + FLOORS[o.floor]) + tr("Heutige Reinigung", esc(x.method.name) + (x.machine ? " (" + eur.format(x.machine) + " / Monat)" : "")) +
       tr("Reinigungsart", TASKS[o.task]) + tr("Einsatzort", ENVS[o.env] + ", " + LEVELS[o.levels]) +
       tr("Reinigungen", o.days + " Tage/Woche × " + o.perday + " pro Tag = " + num.format(x.freq) + " / Monat") +
-      tr("Manuelle Leistung", num.format(o.perf) + " m²/h") + tr("Stundensatz", eur.format(o.rate) + " /h" + (o.lohn ? ", +" + num.format(o.lohn) + " % pro Jahr" : "")) +
-      tr("Maschinen-/Betriebskosten heute", eur.format(o.opex) + " / Monat") +
+      tr("Reinigungsleistung heute", num.format(o.perf) + " m²/h") + tr(o.method === "dienstleister" ? "Verrechnungssatz" : "Stundensatz", eur.format(o.rate) + " /h" + (o.lohn ? ", +" + num.format(o.lohn) + " % pro Jahr" : "")) +
+      tr("Zuschläge", surchText(x)) +
+      tr("Weitere Betriebskosten heute", eur.format(o.opex) + " / Monat") +
       tr("Anteil Roboter", num.format(o.auto) + " %") + tr("Zeitfenster pro Reinigung", num.format(o.window) + " Std.") +
       tr("Roboter", o.count + " × " + esc(x.robot.name)) + tr("Service-Station", esc(x.station.name)) +
+      tr("Inbetriebnahme", eur.format(o.setup) + " je Roboter, einmalig") + tr("Betreuung", num.format(o.care) + " Min. je Roboter und Reinigung") +
       tr("Finanzierung", esc(x.fin.name) + (x.buy ? " (Zins " + num.format(o.zins) + " %, Restwert " + num.format(o.rv) + " %)" : "")) +
       '</table></div><div class="rp-card"><h2><i>2</i>Kosten pro Monat</h2><table>' +
       tr("Reinigungskosten heute (" + num.format(x.hours) + " Std.)", eur.format(x.current)) +
       tr($("l-fin").textContent.replace(" / Monat", ""), eur.format(x.finRobot)) + tr("Service-Station", eur.format(x.finStation)) +
+      (x.setupTotal ? tr("Inbetriebnahme (mitfinanziert)", eur.format(x.finSetup)) : "") +
       tr("Wartungsvertrag", eur.format(x.maint)) + tr("Strom und Verschleiß", eur.format(x.run)) +
+      tr("Betreuung des Roboters (" + num.format(x.careHours) + " Std.)", eur.format(x.care)) +
       tr("Restliche Handreinigung (" + num.format(x.manualHours) + " Std.)", eur.format(x.manual)) +
+      (x.wet ? tr("Wasser und Reinigungsmittel", eur.format(x.waterCost)) : "") +
       tr("Weitere laufende Kosten", eur.format(x.rest)) + '<tr class="sum"><td>Neue Kosten</td><td>' + eur.format(x.newCost) + "</td></tr>" +
       '<tr class="hl"><td>' + $("l-term").textContent + "</td><td>" + eur.format(x.termSave) + "</td></tr>" +
       (o.lohn > 0 && x.years > 1 ? tr("Ersparnis / Monat im " + x.years + ". Jahr", eur.format(x.saveEnd)) : "") +
@@ -607,6 +813,15 @@
       tr("Roboter-Laufzeit", num.format(x.runtime) + " Std. pro Reinigung") +
       "</table></div></section>" +
       '<section class="rp-card rp-chart"><h2><i>3</i>So viel haben Sie schon gespart</h2>' + chart + "<p>" + esc($("chart-caption").textContent) + "</p></section>" +
+      '<section class="rp-cols"><div class="rp-card"><h2><i>4</i>Kauf oder Leasing</h2><table class="rp-fin">' + finOptions(o).list.map(function (r) {
+        return "<tr" + (r.i === o.fin ? ' class="hl"' : "") + "><td>" + esc(r.x.fin.name) + "</td><td>" + eur.format(r.x.capital) + "</td><td>" + eur.format(r.x.save) + "</td></tr>";
+      }).join("") + '</table><p class="rp-small">Rate bzw. Kapitalkosten und Ersparnis pro Monat</p></div>' +
+      '<div class="rp-card"><h2><i>5</i>Ab wann lohnt es sich?</h2><table>' + beLines(o).map(function (l) { return tr(l[0], l[1]); }).join("") +
+      (eco.water ? tr("Weniger Wasser / Reinigungsmittel", num.format(eco.water) + " l / " + num.format(eco.chem) + " l pro Jahr") : "") +
+      "</table></div></section>" +
+      '<section class="rp-card rp-year"><h2><i>6</i>Kosten pro Jahr im Vergleich</h2><table><tr class="rp-head"><td></td><td>Heute: ' + esc(x.method.name) + "</td><td>Mit Roboter</td></tr>" +
+      yearRows(x).map(function (r, i, a) { return "<tr" + (i === a.length - 1 ? ' class="sum"' : "") + "><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"; }).join("") +
+      "</table></section>" +
       '<p class="rp-note">Alle Preise netto zzgl. MwSt., unverbindliche Preisempfehlung (UVP). Unverbindliche Beispielkalkulation; tatsächliche Einsparungen hängen von Fläche, Einsatzzeiten, Reinigungsprozess und Standort ab. ' +
       "Leasing laut Mercator-Leasing (Stand 10.12.2026), vorbehaltlich Bonitätsprüfung.</p>" +
       '<footer class="rp-foot"><div><span>Ihr Ansprechpartner</span><b>Tim Krüger</b>' + esc(CFG.contact || CONTACT) + " · +49 531 289289</div>" +
@@ -629,20 +844,24 @@
     var o = x.o;
     return [
       ["Branche", o.preset ? PRESETS[o.preset].name : "eigene Werte"],
+      ["Heutige Reinigung", x.method.name + (x.machine ? " (Maschine " + eur.format(x.machine) + " / Monat)" : "")],
       ["Fläche", m2(o.area) + ", " + FLOORS[o.floor]],
       ["Reinigungsart / Einsatzort", TASKS[o.task] + " / " + ENVS[o.env] + ", " + LEVELS[o.levels]],
       ["Reinigungen", o.days + " Tage/Woche × " + o.perday + " pro Tag (" + num.format(x.freq) + " pro Monat)"],
-      ["Manuelle Leistung / Stundensatz", num.format(o.perf) + " m²/h / " + eur.format(o.rate) + " pro Std." + (o.lohn ? ", +" + num.format(o.lohn) + " % pro Jahr" : "")],
+      ["Leistung / Stundensatz", num.format(o.perf) + " m²/h / " + eur.format(o.rate) + " pro Std." + (o.lohn ? ", +" + num.format(o.lohn) + " % pro Jahr" : "")],
+      ["Zuschläge", surchText(x)],
       ["Anteil Roboter / Zeitfenster", num.format(o.auto) + " % / " + num.format(o.window) + " Std."],
       ["Roboter", o.count + " × " + x.robot.name],
       ["Service-Station", x.station.name],
       ["Finanzierung", x.fin.name + (x.buy ? " (Zins " + num.format(o.zins) + " %, Restwert " + num.format(o.rv) + " %)" : "")],
+      ["Inbetriebnahme / Betreuung", eur.format(o.setup) + " je Roboter einmalig / " + num.format(x.careHours) + " Std. pro Monat"],
       ["Aktuelle Kosten / Monat", eur.format(x.current)],
       ["Neue Kosten / Monat", eur.format(x.newCost)],
       ["Ersparnis / Monat", eur.format(x.save) + " (Bandbreite " + bandText(o) + ")"],
       [$("l-term").textContent, eur.format(x.termSave)],
       [$("l-payback").textContent, $("o-payback").textContent],
-      ["Freie Personalstunden", num.format(x.freeHours) + " Std. / Monat"]
+      ["Freie Personalstunden", num.format(x.freeHours) + " Std. / Monat (nach Betreuung)"],
+      ["Wasser / Reinigungsmittel", x.wet ? num.format(ecoOf(x).water) + " l / " + num.format(ecoOf(x).chem) + " l weniger pro Jahr" : "keine Nassreinigung"]
     ];
   }
   function bandText(o) {
@@ -662,11 +881,14 @@
       robot: x.o.count + " × " + x.robot.name, fin: x.fin.name, negative: x.save < 0 };
   }
   function mailSections(x) {
-    var l = summaryLines(x);
+    var l = summaryLines(x), by = {};
+    l.forEach(function (r) { by[r[0]] = r; });
+    var pick = function (keys) { return keys.map(function (k) { return by[k]; }).filter(Boolean); };
     return [
-      { title: "Ihre Reinigung", rows: l.slice(0, 6) },
-      { title: "Roboter & Finanzierung", rows: l.slice(6, 9) },
-      { title: "Kosten pro Monat", rows: l.slice(9, 11).concat([l[11]]) },
+      { title: "Ihre Reinigung", rows: pick(["Branche", "Heutige Reinigung", "Fläche", "Reinigungsart / Einsatzort", "Reinigungen", "Leistung / Stundensatz", "Zuschläge", "Anteil Roboter / Zeitfenster"]) },
+      { title: "Roboter & Finanzierung", rows: pick(["Roboter", "Service-Station", "Finanzierung", "Inbetriebnahme / Betreuung"]) },
+      { title: "Kosten pro Monat", rows: pick(["Aktuelle Kosten / Monat", "Neue Kosten / Monat", "Ersparnis / Monat", "Wasser / Reinigungsmittel"]) },
+      { title: "Ab wann es sich lohnt", rows: beLines(x.o) },
       { title: "Ihr Projekt", rows: projectLines() }
     ];
   }
@@ -688,6 +910,9 @@
       hints.push("Rechner empfiehlt " + rec.count + " × " + ROBOTS[rec.index].name + " statt " + o.count + " × " + x.robot.name + ".");
     if (x.buy) hints.push("Kauf gewählt: zusätzlich eine Leasing-Variante ohne Anschaffungskosten anbieten.");
     else if (x.save > 0) hints.push("Leasing ist ab dem ersten Monat günstiger als heute: Hauptargument im Gespräch.");
+    if (o.method === "maschine") hints.push("Reinigt heute mit Maschine und Bediener: Vergleich Maschine gegen Roboter in den Mittelpunkt stellen.");
+    if (o.method === "dienstleister") hints.push("Reinigt heute mit Dienstleister: Roboter als Ergänzung oder Teil-Ersatz des Auftrags anbieten.");
+    if (x.surcharge > 1.0001) hints.push("Zahlt Zuschläge (" + surchText(x) + "): Nacht- und Wochenendeinsatz des Roboters betonen.");
     if (x.save <= 0) hints.push("Ersparnis negativ: Annahmen prüfen (Stundensatz, Reinigungsleistung, Anteil Roboter) oder günstigeres Modell anbieten.");
     if (o.auto >= 85) hints.push("Sehr hoher Roboter-Anteil (" + num.format(o.auto) + " %): realistische Erwartung klären.");
     if (o.levels !== "eine") hints.push(LEVELS[o.levels] + ": Aufzug bzw. Anzahl Geräte vor Ort klären.");
@@ -698,13 +923,16 @@
       offer: [
         ["Roboter", o.count + " × " + x.robot.name + " (UVP " + eur.format(x.robot.price) + " netto/Stück)"],
         ["Service-Station", x.station.name + (x.station.price ? " (UVP " + eur.format(x.station.price) + " netto/Stück)" : "")],
+        ["Inbetriebnahme", eur.format(o.setup) + " je Roboter (einmalig, im Rechner mitfinanziert)"],
         ["Investition gesamt (UVP netto)", eur.format(x.invest)],
-        ["Finanzierung", x.fin.name + " · " + eur.format(x.finRobot + x.finStation) + " / Monat"],
+        ["Finanzierung", x.fin.name + " · " + eur.format(x.capital) + " / Monat"],
+        ["Beste Finanzierung laut Rechner", (function () { var f = finOptions(o); return FINANCING[f.best].name + " · " + eur.format(f.list[f.best].x.save) + " Ersparnis / Monat"; })()],
         ["Wartungsvertrag", eur.format(x.maint) + " / Monat"],
         ["Empfehlung des Rechners", rec ? rec.count + " × " + ROBOTS[rec.index].name : "–"]
       ],
       profile: [
         ["Branche", o.preset ? PRESETS[o.preset].name : "eigene Werte"],
+        ["Heute", x.method.name + (x.machine ? " · Maschine " + eur.format(x.machine) + " / Monat" : "") + " · Zuschläge: " + surchText(x)],
         ["Fläche", m2(o.area) + " · " + FLOORS[o.floor]],
         ["Reinigungsart", TASKS[o.task]],
         ["Einsatzort", ENVS[o.env] + " · " + LEVELS[o.levels]],
@@ -712,6 +940,7 @@
         ["Heutiger Aufwand", num.format(x.hours) + " Std. / Monat · " + eur.format(x.current) + " / Monat"],
         ["Annahmen", num.format(o.perf) + " m²/h · " + eur.format(o.rate) + " / Std. · Roboter-Anteil " + num.format(o.auto) + " % · Lohnsteigerung " + num.format(o.lohn) + " % p. a."],
         ["Bandbreite Ersparnis", bandText(o) + " / Monat"],
+        ["Lohnt sich ab", (function () { var l = beLines(o); return "Stunden: " + l[0][1] + " · Fläche: " + l[1][1] + " · Anteil: " + l[2][1]; })()],
         ["Standorte", sites || "–"], ["Geplanter Start", start || "–"], ["Ziele", goals],
         ["Quelle", $("lf-source").value || "–"]
       ],
@@ -804,4 +1033,21 @@
   console.assert(leaseRate(FINANCING[2], 19000) === 2.39 && leaseRate(FINANCING[2], 25001) === 2.38 && leaseRate(FINANCING[2], 100) === 2.63, "Leasing-Staffel stimmt nicht");
   // Kauf ohne Zins und Restwert = Kaufpreis / 60
   console.assert(Math.abs(monthly(60000, FINANCING[5], 60000, 0, 0) - 1000) < 0.01, "Kauf-Annuität stimmt nicht");
+  // Ohne Zuschläge, Betreuung, Inbetriebnahme und Nassreinigung bleibt die Rechnung wie bis 1.5.4
+  var base = { area: 1000, days: 5, perday: 1, perf: 400, rate: 23, opex: 300, rest: 0, auto: 70, window: 8, floor: "hart", task: "saugen",
+               count: 1, robot: 0, station: 0, fin: 2, zins: 5, rv: 10, method: "manuell", setup: 0, care: 0 };
+  var t0 = compute(base);
+  console.assert(Math.abs(t0.current - (1000 * 5 * WEEKS / 400 * 23 + 300)) < 0.01 && Math.abs(t0.careHours - CARE_WEEKLY * WEEKS) < 1e-9, "Basisrechnung stimmt nicht");
+  // Zuschläge: 7 Tage → 1/7 Sonntag × 75 %; Nacht +25 %
+  console.assert(Math.abs(surchargeOf({ days: 7, zs: 75, zn: 25, night: true, holi: false }) - (1 + 0.25 + 0.75 / 7)) < 1e-9, "Zuschläge stimmen nicht");
+  // Inbetriebnahme erhöht die Investition, aber nicht den Restwert
+  var t1 = compute(Object.assign({}, base, { setup: 990, fin: 5 }));
+  console.assert(t1.invest === ROBOTS[0].price + 990 && Math.abs(t1.residual - ROBOTS[0].price * 0.1) < 0.01, "Inbetriebnahme stimmt nicht");
+  // Break-even: beim Mindestanteil ist die Ersparnis null
+  var b0 = breakEven(base);
+  console.assert(b0.share == null || Math.abs(compute(Object.assign({}, base, { auto: b0.share })).save) < 0.01, "Break-even-Anteil stimmt nicht");
+  console.assert(b0.area == null || Math.abs(compute(Object.assign({}, base, { area: b0.area })).save) < 0.01, "Break-even-Fläche stimmt nicht");
+  // Wasser: manuell 50 ml/m², Roboter 19,6 ml/m²
+  var t2 = compute(Object.assign({}, base, { task: "nass", auto: 100 }));
+  console.assert(Math.abs(t2.waterNow - 1000 * 5 * WEEKS * 0.05) < 1e-6 && Math.abs(t2.waterNew - 1000 * 5 * WEEKS * 0.0196) < 1e-6, "Wasser stimmt nicht");
 })();

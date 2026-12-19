@@ -38,6 +38,29 @@ daher dort nur UVP-Preise eintragen. Nach einer Änderung die Version in `roi-re
   WordPress mit seiner Standardadresse und „Antwort an“ zeigt auf Tim Krüger.
 - Anonyme Nutzungsstatistik ohne Cookies unter **ROI-Anfragen → Statistik**
 
+## Ab 1.7.0: nur noch der Rechner
+
+Das Plugin liefert ausschließlich den ROI-Rechner per Shortcode `[roi_rechner]` (plus Anfragen und Statistik im Admin).
+Startseite, Landingpage, Inhaltsseiten-Vorlage, Kopf- und Fußzeile, Favicon, Meta-Beschreibung sowie das Abschalten von
+Emoji-Skript und Strato-Cookie sind entfernt; darum kümmert sich jetzt die Website selbst.
+
+## Neu in 1.6.0 (aus der Wettbewerbsrecherche)
+
+- **Wie reinigen Sie heute?** manuell, Reinigungsmaschine mit Bediener (mit Maschinenkosten/Monat) oder externer
+  Dienstleister (Verrechnungssatz). Belegt Reinigungsleistung und Stundensatz vor.
+- **Zuschläge** für Nacht, Sonntag (automatisch bei 7 Reinigungstagen) und Feiertage, Vorgabe 25 / 75 / 100 %.
+- **Inbetriebnahme je Roboter** (einmalig, Vorgabe 990 €): geht in Investition, Finanzierung und Amortisation ein, nicht in den Restwert.
+- **Betreuungszeit** je Roboter und Reinigung (Vorgabe 10 Min., ohne Service-Station doppelt) plus 1 Std. Pflege pro Woche,
+  als eigene Kostenzeile; die frei gewordenen Stunden sind netto.
+- **Wasser und Reinigungsmittel** bei Nassreinigung (manuell 50 ml/m², Maschine 28 ml/m², Roboter 70 % davon, 1 % Dosierung)
+  mit Liter-Ersparnis pro Jahr.
+- **Kauf oder Leasing:** alle Finanzierungsarten nebeneinander, beste markiert, per Klick übernehmen.
+- **Ab wann lohnt es sich?** Mindeststunden, Mindestfläche und Mindestanteil Roboter; bei negativer Ersparnis konkrete Hebel.
+- **Kosten pro Jahr im Vergleich** (heute gegen Roboter). PDF (jetzt 2 Seiten), Kunden- und Vertriebsmail enthalten die neuen Werte.
+
+Alle Richtwerte stehen im Block `KONFIGURATION` in `roi-rechner.js` (`METHODS`, `ROBOT_WATER`, `WATER_PRICE`, `CHEM_PRICE`,
+`CARE_WEEKLY`, `HOLIDAYS`, `DEFAULTS`).
+
 ## Aufbau
 
 ```
