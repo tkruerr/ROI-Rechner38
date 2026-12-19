@@ -8,6 +8,10 @@
         <select id="preset"></select>
       </div>
       <div class="field">
+        <label for="method">Wie reinigen Sie heute? <span class="hint">setzt passende Reinigungsleistung und Stundensatz, alles bleibt änderbar</span></label>
+        <select id="method"></select>
+      </div>
+      <div class="field">
         <label for="area">Zu reinigende Fläche <span class="hint">Gesamtfläche, die regelmäßig gereinigt wird</span></label>
         <div class="row"><input type="range" id="area-r" min="100" max="30000" step="50" aria-label="Fläche (Regler)"><input type="number" id="area" min="0" max="200000" step="50"><span class="unit">m²</span></div>
       </div>
@@ -39,16 +43,33 @@
         <div class="row"><input type="range" id="perf-r" min="50" max="1500" step="10" aria-label="Reinigungsleistung (Regler)"><input type="number" id="perf" min="50" max="5000" step="10"><span class="unit">m²/h</span></div>
       </div>
       <div class="field">
-        <label for="rate">Interner Stundensatz <span class="hint">inkl. Lohnnebenkosten</span></label>
+        <label for="rate"><span id="l-rate">Interner Stundensatz</span> <span class="hint" id="h-rate">inkl. Lohnnebenkosten</span></label>
         <div class="row"><input type="range" id="rate-r" min="10" max="60" step="0.5" aria-label="Stundensatz (Regler)"><input type="number" id="rate" min="0" max="200" step="0.5"><span class="unit">€/h</span></div>
       </div>
+      <details class="more" id="surcharges">
+        <summary>Zuschläge für Nacht, Sonntag und Feiertag <span class="more-val" id="o-surch"></span></summary>
+        <div class="more-body">
+          <label class="check"><input type="checkbox" id="night"> <span>Heute wird nachts gereinigt (Nachtzuschlag)</span></label>
+          <label class="check"><input type="checkbox" id="holi"> <span>Auch an Feiertagen reinigen (rund 10 pro Jahr)</span></label>
+          <div class="surch-grid">
+            <label>Nacht<span class="row"><input type="number" id="zn" min="0" max="200" step="5" aria-label="Nachtzuschlag in Prozent"><span class="unit">%</span></span></label>
+            <label>Sonntag<span class="row"><input type="number" id="zs" min="0" max="200" step="5" aria-label="Sonntagszuschlag in Prozent"><span class="unit">%</span></span></label>
+            <label>Feiertag<span class="row"><input type="number" id="zf" min="0" max="300" step="5" aria-label="Feiertagszuschlag in Prozent"><span class="unit">%</span></span></label>
+          </div>
+          <span class="hint" id="h-surch"></span>
+        </div>
+      </details>
       <div class="field">
         <label for="lohn">Erwartete Lohnsteigerung pro Jahr <span class="hint">z. B. Tariferhöhungen; die Leasingrate bleibt gleich</span></label>
         <div class="row"><input type="range" id="lohn-r" min="0" max="10" step="0.5" aria-label="Lohnsteigerung (Regler)"><input type="number" id="lohn" min="0" max="15" step="0.5"><span class="unit">%</span></div>
       </div>
       <div class="field">
-        <label for="opex">Aktuelle Maschinen-/Betriebskosten pro Monat <span class="hint">Maschinen, Reinigungsmittel, Verschleiß, externe Dienstleister</span></label>
+        <label for="opex">Weitere Betriebskosten heute pro Monat <span class="hint">Verbrauchsmaterial, Verschleiß, sonstige Dienstleister; Wasser und Reinigungsmittel rechnet der Rechner selbst</span></label>
         <div class="row"><input type="range" id="opex-r" min="0" max="5000" step="10" aria-label="Betriebskosten (Regler)"><input type="number" id="opex" min="0" max="100000" step="10"><span class="unit">€</span></div>
+      </div>
+      <div class="field" id="f-mach" hidden>
+        <label for="mach">Kosten Ihrer Reinigungsmaschine pro Monat <span class="hint">Abschreibung, Zins, Wartung; entfällt mit dem Roboter</span></label>
+        <div class="row"><input type="range" id="mach-r" min="0" max="2000" step="10" aria-label="Maschinenkosten (Regler)"><input type="number" id="mach" min="0" max="20000" step="10"><span class="unit">€</span></div>
       </div>
       <div class="field">
         <label for="window">Verfügbares Zeitfenster pro Reinigung <span class="hint">z. B. nachts oder außerhalb der Öffnungszeiten</span></label>
@@ -94,7 +115,16 @@
         <div class="row"><input type="range" id="auto-r" min="0" max="100" step="5" aria-label="Anteil Roboter (Regler)"><input type="number" id="auto" min="0" max="100" step="5"><span class="unit">%</span></div>
       </div>
       <div class="field">
-        <label for="rest">Weitere laufende Kosten mit Roboter pro Monat <span class="hint">Reinigungsmittel, verbleibende Maschinen, Dienstleister</span></label>
+        <label for="setup">Inbetriebnahme je Roboter (einmalig) <span class="hint">Kartierung, Einrichtung, Einweisung; wird mitfinanziert</span></label>
+        <div class="row"><input type="range" id="setup-r" min="0" max="3000" step="10" aria-label="Inbetriebnahme (Regler)"><input type="number" id="setup" min="0" max="20000" step="10"><span class="unit">€</span></div>
+      </div>
+      <div class="field">
+        <label for="care">Betreuung je Roboter und Reinigung <span class="hint">Tanks leeren und füllen, Bürsten prüfen; ohne Service-Station doppelt</span></label>
+        <div class="row"><input type="range" id="care-r" min="0" max="60" step="1" aria-label="Betreuungszeit (Regler)"><input type="number" id="care" min="0" max="240" step="1"><span class="unit">Min.</span></div>
+        <span class="hint" id="h-care"></span>
+      </div>
+      <div class="field">
+        <label for="rest">Weitere laufende Kosten mit Roboter pro Monat <span class="hint">Verbrauchsmaterial, verbleibende Maschinen, Dienstleister (ohne Wasser und Reinigungsmittel)</span></label>
         <div class="row"><input type="range" id="rest-r" min="0" max="5000" step="10" aria-label="Weitere Kosten (Regler)"><input type="number" id="rest" min="0" max="100000" step="10"><span class="unit">€</span></div>
       </div>
       <div class="summary">
@@ -113,12 +143,15 @@
         <div class="stat"><span id="l-fin">Leasingrate Roboter / Monat</span><b id="o-fin"></b></div>
         <div class="stat"><span>Service-Station / Monat</span><b id="o-station"></b></div>
         <div class="stat"><span>Wartungsvertrag / Monat</span><b id="o-maint"></b></div>
+        <div class="stat" id="s-setup"><span>Inbetriebnahme (mitfinanziert) / Monat</span><b id="o-setup"></b></div>
         <div class="stat"><span>Strom und Verschleiß / Monat</span><b id="o-run"></b></div>
+        <div class="stat"><span id="l-care">Betreuung des Roboters / Monat</span><b id="o-care"></b></div>
         <div class="stat"><span id="l-manual">Restliche Handreinigung / Monat</span><b id="o-manual"></b></div>
+        <div class="stat" id="s-water"><span>Wasser und Reinigungsmittel / Monat</span><b id="o-water"></b></div>
         <div class="stat"><span>Weitere laufende Kosten / Monat</span><b id="o-rest"></b></div>
         <div class="stat total"><span>Neue Kosten / Monat</span><b id="o-new"></b></div>
         <div class="free">
-          <div class="free-label">Frei gewordene Personalstunden</div>
+          <div class="free-label" id="l-free">Frei gewordene Personalstunden</div>
           <div class="free-big" id="o-free"></div>
           <div class="free-hint" id="o-free-hint"></div>
         </div>
@@ -146,6 +179,22 @@
       </div>
     </div>
 
+    <div class="fin-cmp">
+      <div class="costs-title">Kauf oder Leasing? Alle Varianten für Ihre Auswahl</div>
+      <div class="compare-scroll"><table id="fin-table"></table></div>
+      <p class="fin-note" id="fin-note"></p>
+    </div>
+
+    <div class="be-box">
+      <div class="costs-title">Ab wann lohnt es sich?</div>
+      <div class="band-row">
+        <div class="band-cell"><span>Mindestens übernommene Stunden</span><b id="be-hours"></b><small id="be-hours-h"></small></div>
+        <div class="band-cell"><span>Mindestfläche</span><b id="be-area"></b><small id="be-area-h"></small></div>
+        <div class="band-cell"><span>Mindestanteil Roboter</span><b id="be-share"></b><small id="be-share-h"></small></div>
+      </div>
+      <p class="be-tip" id="be-tip" hidden></p>
+    </div>
+
     <figure class="chart">
       <figcaption class="chart-title">So viel haben Sie schon gespart</figcaption>
       <div class="chart-box">
@@ -156,6 +205,11 @@
       <details class="chart-data"><summary>Werte als Tabelle</summary><table id="chart-table"></table></details>
     </figure>
 
+    <div class="year-cmp">
+      <div class="costs-title">Kosten pro Jahr im Vergleich</div>
+      <div class="compare-scroll"><table id="year-table"></table></div>
+    </div>
+
     <div class="extras">
       <div class="extra-card">
         <div class="costs-title">Was Sie zusätzlich gewinnen</div>
@@ -164,6 +218,7 @@
           <li><b>Gleichbleibende Qualität:</b> Jede Fahrt deckt dieselbe Fläche ab, auch an Tagen mit Personalausfall.</li>
           <li><b>Nachts und am Wochenende:</b> Einsatz ohne Zuschläge, Überstunden oder Urlaubsplanung.</li>
           <li><b>Mehr Zeit für Ihr Team:</b> rund <span id="o-free-ben"></span> Std. pro Monat für Sanitärbereiche, Details und Sonderaufgaben.</li>
+          <li id="li-water"><b>Weniger Wasser und Chemie:</b> <span id="o-eco"></span></li>
           <li><b>Weniger Rutschgefahr:</b> Scheuersaug-Roboter nehmen das Schmutzwasser direkt wieder auf.</li>
         </ul>
       </div>
@@ -185,7 +240,7 @@
       <div class="compare-scroll"><table id="compare-table"></table></div>
     </div>
 
-    <p class="note">Neue Kosten = Finanzierung + Service-Station + Wartung + Strom/Verschleiß + restliche Handreinigung + weitere Kosten. Ersparnis = aktuelle Reinigungskosten − neue Kosten. Die Lohnsteigerung erhöht die Personalkosten ab dem 2. Jahr, heute wie bei der restlichen Handreinigung; die Bandbreite variiert den Roboter-Anteil um ±15 Prozentpunkte.
+    <p class="note">Neue Kosten = Finanzierung + Service-Station + Wartung + Strom/Verschleiß + restliche Handreinigung + weitere Kosten. Ersparnis = aktuelle Reinigungskosten − neue Kosten. Betreuung = Minuten je Roboter und Reinigung plus 1 Std. Pflege pro Woche, zum Stundensatz ohne Zuschläge. Zuschläge gelten für heutige und restliche Handreinigung. Wasser und Reinigungsmittel nur bei Nassreinigung (Richtwerte: manuell 50 ml/m², Maschine 28 ml/m², Roboter 70 % der Maschine, 1 % Dosierung). Die Lohnsteigerung erhöht die Personalkosten ab dem 2. Jahr, heute wie bei der restlichen Handreinigung; die Bandbreite variiert den Roboter-Anteil um ±15 Prozentpunkte.
       <strong>Alle Preise netto zzgl. MwSt., unverbindliche Preisempfehlung (UVP).</strong> Unverbindliche Beispielkalkulation; tatsächliche Einsparungen hängen von Fläche, Einsatzzeiten, Reinigungsprozess und Standort ab.</p>
     <div class="actions">
       <a class="btn primary" id="cta" href="#lead">Jetzt Angebot anfragen</a>
